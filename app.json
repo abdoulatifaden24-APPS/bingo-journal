@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "MyLuckyBingo",
+    "slug": "bingo-journal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bingojournal.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "MyLuckyBingo uses your photo library so you can attach photos of winning cards to your game log.",
+        "NSCameraUsageDescription": "MyLuckyBingo uses your camera so you can photograph winning cards."
+      }
+    },
+    "android": {
+      "package": "com.bingojournal.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#1A1025"
+      },
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1A1025"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MyLuckyBingo uses your photo library so you can attach photos of winning cards.",
+          "cameraPermission": "MyLuckyBingo uses your camera so you can photograph winning cards."
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-font",
+      "expo-sharing",
+      "expo-sqlite"
+    ]
+  }
+}

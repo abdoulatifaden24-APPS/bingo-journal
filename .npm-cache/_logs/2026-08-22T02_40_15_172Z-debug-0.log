@@ -1,0 +1,293 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.2
+2 info using node@v22.17.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/abdiabdoulatif/.npmrc
+5 silly config load:file:/usr/local/etc/npmrc
+6 verbose title npm install @expo/ngrok
+7 verbose argv "install" "--global" "@expo/ngrok" "--cache" ".npm-cache"
+8 verbose logfile logs-max:10 dir:/Users/abdiabdoulatif/Documents/My New Apps/bingo app/bingo-journal 2/.npm-cache/_logs/2026-08-22T02_40_15_172Z-
+9 verbose logfile /Users/abdiabdoulatif/Documents/My New Apps/bingo app/bingo-journal 2/.npm-cache/_logs/2026-08-22T02_40_15_172Z-debug-0.log
+10 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+11 silly logfile done cleaning log files
+12 silly idealTree buildDeps
+13 silly fetch manifest @expo/ngrok@*
+14 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok cache-miss
+15 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok 293ms (cache miss)
+16 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok set size:undefined disposed:false
+17 silly placeDep ROOT @expo/ngrok@4.1.3 OK for:  want: *
+18 silly fetch manifest got@^11.5.1
+19 silly packumentCache full:https://registry.npmjs.org/got cache-miss
+20 silly fetch manifest uuid@^3.3.2
+21 silly packumentCache full:https://registry.npmjs.org/uuid cache-miss
+22 silly fetch manifest yaml@^1.10.0
+23 silly packumentCache full:https://registry.npmjs.org/yaml cache-miss
+24 silly fetch manifest @expo/ngrok-bin@2.3.42
+25 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin cache-miss
+26 http fetch GET 200 https://registry.npmjs.org/got 56ms (cache miss)
+27 silly packumentCache full:https://registry.npmjs.org/got set size:undefined disposed:false
+28 http fetch GET 200 https://registry.npmjs.org/uuid 69ms (cache revalidated)
+29 silly packumentCache full:https://registry.npmjs.org/uuid set size:260936 disposed:false
+30 http fetch GET 200 https://registry.npmjs.org/yaml 77ms (cache revalidated)
+31 silly packumentCache full:https://registry.npmjs.org/yaml set size:385754 disposed:false
+32 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin 245ms (cache miss)
+33 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin set size:undefined disposed:false
+34 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin@2.3.42 OK for: @expo/ngrok@4.1.3 want: 2.3.42
+35 silly placeDep node_modules/@expo/ngrok got@11.8.6 OK for: @expo/ngrok@4.1.3 want: ^11.5.1
+36 silly placeDep node_modules/@expo/ngrok uuid@3.4.0 OK for: @expo/ngrok@4.1.3 want: ^3.3.2
+37 silly placeDep node_modules/@expo/ngrok yaml@1.10.3 OK for: @expo/ngrok@4.1.3 want: ^1.10.0
+38 silly fetch manifest @expo/ngrok-bin-linux-arm@2.3.41
+39 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm cache-miss
+40 silly fetch manifest @expo/ngrok-bin-linux-x64@2.3.41
+41 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-x64 cache-miss
+42 silly fetch manifest @expo/ngrok-bin-sunos-x64@2.3.41
+43 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-sunos-x64 cache-miss
+44 silly fetch manifest @expo/ngrok-bin-win32-x64@2.3.41
+45 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-win32-x64 cache-miss
+46 silly fetch manifest @expo/ngrok-bin-darwin-x64@2.3.41
+47 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-darwin-x64 cache-miss
+48 silly fetch manifest @expo/ngrok-bin-linux-ia32@2.3.41
+49 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-ia32 cache-miss
+50 silly fetch manifest @expo/ngrok-bin-win32-ia32@2.3.41
+51 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-win32-ia32 cache-miss
+52 silly fetch manifest @expo/ngrok-bin-freebsd-x64@2.3.41
+53 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-x64 cache-miss
+54 silly fetch manifest @expo/ngrok-bin-linux-arm64@2.3.41
+55 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm64 cache-miss
+56 silly fetch manifest @expo/ngrok-bin-darwin-arm64@2.3.41
+57 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-darwin-arm64 cache-miss
+58 silly fetch manifest @expo/ngrok-bin-freebsd-ia32@2.3.41
+59 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-ia32 cache-miss
+60 silly fetch manifest p-cancelable@^2.0.0
+61 silly packumentCache full:https://registry.npmjs.org/p-cancelable cache-miss
+62 silly fetch manifest responselike@^2.0.0
+63 silly packumentCache full:https://registry.npmjs.org/responselike cache-miss
+64 silly fetch manifest http2-wrapper@^1.0.0-beta.5.2
+65 silly packumentCache full:https://registry.npmjs.org/http2-wrapper cache-miss
+66 silly fetch manifest lowercase-keys@^2.0.0
+67 silly packumentCache full:https://registry.npmjs.org/lowercase-keys cache-miss
+68 http fetch GET 200 https://registry.npmjs.org/responselike 103ms (cache miss)
+69 silly packumentCache full:https://registry.npmjs.org/responselike set size:undefined disposed:false
+70 silly fetch manifest @sindresorhus/is@^4.0.0
+71 silly packumentCache full:https://registry.npmjs.org/@sindresorhus%2fis cache-miss
+72 http fetch GET 200 https://registry.npmjs.org/p-cancelable 107ms (cache miss)
+73 silly packumentCache full:https://registry.npmjs.org/p-cancelable set size:undefined disposed:false
+74 silly fetch manifest cacheable-lookup@^5.0.3
+75 silly packumentCache full:https://registry.npmjs.org/cacheable-lookup cache-miss
+76 http fetch GET 200 https://registry.npmjs.org/lowercase-keys 114ms (cache miss)
+77 silly packumentCache full:https://registry.npmjs.org/lowercase-keys set size:undefined disposed:false
+78 silly fetch manifest cacheable-request@^7.0.2
+79 silly packumentCache full:https://registry.npmjs.org/cacheable-request cache-miss
+80 http fetch GET 200 https://registry.npmjs.org/http2-wrapper 119ms (cache miss)
+81 silly packumentCache full:https://registry.npmjs.org/http2-wrapper set size:undefined disposed:false
+82 silly fetch manifest @types/responselike@^1.0.0
+83 silly packumentCache full:https://registry.npmjs.org/@types%2fresponselike cache-miss
+84 http fetch GET 200 https://registry.npmjs.org/cacheable-lookup 26ms (cache miss)
+85 silly packumentCache full:https://registry.npmjs.org/cacheable-lookup set size:undefined disposed:false
+86 silly fetch manifest decompress-response@^6.0.0
+87 silly packumentCache full:https://registry.npmjs.org/decompress-response cache-miss
+88 http fetch GET 200 https://registry.npmjs.org/@sindresorhus%2fis 44ms (cache miss)
+89 silly packumentCache full:https://registry.npmjs.org/@sindresorhus%2fis set size:undefined disposed:false
+90 silly fetch manifest @szmarczak/http-timer@^4.0.5
+91 silly packumentCache full:https://registry.npmjs.org/@szmarczak%2fhttp-timer cache-miss
+92 http fetch GET 200 https://registry.npmjs.org/cacheable-request 36ms (cache miss)
+93 silly packumentCache full:https://registry.npmjs.org/cacheable-request set size:undefined disposed:false
+94 silly fetch manifest @types/cacheable-request@^6.0.1
+95 silly packumentCache full:https://registry.npmjs.org/@types%2fcacheable-request cache-miss
+96 http fetch GET 200 https://registry.npmjs.org/decompress-response 24ms (cache miss)
+97 silly packumentCache full:https://registry.npmjs.org/decompress-response set size:undefined disposed:false
+98 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-sunos-x64 196ms (cache miss)
+99 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-sunos-x64 set size:undefined disposed:false
+100 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-linux-x64 197ms (cache miss)
+101 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-x64 set size:undefined disposed:false
+102 http fetch GET 200 https://registry.npmjs.org/@szmarczak%2fhttp-timer 42ms (cache miss)
+103 silly packumentCache full:https://registry.npmjs.org/@szmarczak%2fhttp-timer set size:undefined disposed:false
+104 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-win32-x64 201ms (cache miss)
+105 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-win32-x64 set size:undefined disposed:false
+106 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm 232ms (cache miss)
+107 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm set size:undefined disposed:false
+108 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-ia32 265ms (cache miss)
+109 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-ia32 set size:undefined disposed:false
+110 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-win32-ia32 270ms (cache miss)
+111 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-win32-ia32 set size:undefined disposed:false
+112 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-linux-ia32 282ms (cache miss)
+113 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-ia32 set size:undefined disposed:false
+114 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-darwin-x64 282ms (cache miss)
+115 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-darwin-x64 set size:undefined disposed:false
+116 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-darwin-arm64 281ms (cache miss)
+117 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-darwin-arm64 set size:undefined disposed:false
+118 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-x64 297ms (cache miss)
+119 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-freebsd-x64 set size:undefined disposed:false
+120 http fetch GET 200 https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm64 303ms (cache miss)
+121 silly packumentCache full:https://registry.npmjs.org/@expo%2fngrok-bin-linux-arm64 set size:undefined disposed:false
+122 http fetch GET 200 https://registry.npmjs.org/@types%2fcacheable-request 153ms (cache miss)
+123 silly packumentCache full:https://registry.npmjs.org/@types%2fcacheable-request set size:undefined disposed:false
+124 http fetch GET 200 https://registry.npmjs.org/@types%2fresponselike 369ms (cache miss)
+125 silly packumentCache full:https://registry.npmjs.org/@types%2fresponselike set size:undefined disposed:false
+126 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-darwin-arm64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+127 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-darwin-x64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+128 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-freebsd-ia32@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+129 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-freebsd-x64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+130 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-linux-arm@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+131 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-linux-arm64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+132 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-linux-ia32@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+133 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-linux-x64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+134 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-sunos-x64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+135 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-win32-ia32@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+136 silly placeDep node_modules/@expo/ngrok @expo/ngrok-bin-win32-x64@2.3.41 OK for: @expo/ngrok-bin@2.3.42 want: 2.3.41
+137 silly placeDep node_modules/@expo/ngrok @sindresorhus/is@4.6.0 OK for: got@11.8.6 want: ^4.0.0
+138 silly placeDep node_modules/@expo/ngrok @szmarczak/http-timer@4.0.6 OK for: got@11.8.6 want: ^4.0.5
+139 silly placeDep node_modules/@expo/ngrok @types/cacheable-request@6.0.3 OK for: got@11.8.6 want: ^6.0.1
+140 silly placeDep node_modules/@expo/ngrok @types/responselike@1.0.3 OK for: got@11.8.6 want: ^1.0.0
+141 silly placeDep node_modules/@expo/ngrok cacheable-lookup@5.0.4 OK for: got@11.8.6 want: ^5.0.3
+142 silly placeDep node_modules/@expo/ngrok cacheable-request@7.0.4 OK for: got@11.8.6 want: ^7.0.2
+143 silly placeDep node_modules/@expo/ngrok decompress-response@6.0.0 OK for: got@11.8.6 want: ^6.0.0
+144 silly placeDep node_modules/@expo/ngrok http2-wrapper@1.0.3 OK for: got@11.8.6 want: ^1.0.0-beta.5.2
+145 silly placeDep node_modules/@expo/ngrok lowercase-keys@2.0.0 OK for: got@11.8.6 want: ^2.0.0
+146 silly placeDep node_modules/@expo/ngrok p-cancelable@2.1.1 OK for: got@11.8.6 want: ^2.0.0
+147 silly placeDep node_modules/@expo/ngrok responselike@2.0.1 OK for: got@11.8.6 want: ^2.0.0
+148 silly fetch manifest defer-to-connect@^2.0.0
+149 silly packumentCache full:https://registry.npmjs.org/defer-to-connect cache-miss
+150 silly fetch manifest @types/keyv@^3.1.4
+151 silly packumentCache full:https://registry.npmjs.org/@types%2fkeyv cache-miss
+152 silly fetch manifest @types/node@*
+153 silly packumentCache full:https://registry.npmjs.org/@types%2fnode cache-miss
+154 silly fetch manifest @types/http-cache-semantics@*
+155 silly packumentCache full:https://registry.npmjs.org/@types%2fhttp-cache-semantics cache-miss
+156 silly fetch manifest @types/node@*
+157 silly packumentCache full:https://registry.npmjs.org/@types%2fnode cache-miss
+158 silly fetch manifest keyv@^4.0.0
+159 silly packumentCache full:https://registry.npmjs.org/keyv cache-miss
+160 silly fetch manifest get-stream@^5.1.0
+161 silly packumentCache full:https://registry.npmjs.org/get-stream cache-miss
+162 silly fetch manifest normalize-url@^6.0.1
+163 silly packumentCache full:https://registry.npmjs.org/normalize-url cache-miss
+164 silly fetch manifest clone-response@^1.0.2
+165 silly packumentCache full:https://registry.npmjs.org/clone-response cache-miss
+166 silly fetch manifest http-cache-semantics@^4.0.0
+167 silly packumentCache full:https://registry.npmjs.org/http-cache-semantics cache-miss
+168 silly fetch manifest mimic-response@^3.1.0
+169 silly packumentCache full:https://registry.npmjs.org/mimic-response cache-miss
+170 silly fetch manifest quick-lru@^5.1.1
+171 silly packumentCache full:https://registry.npmjs.org/quick-lru cache-miss
+172 silly fetch manifest resolve-alpn@^1.0.0
+173 silly packumentCache full:https://registry.npmjs.org/resolve-alpn cache-miss
+174 http fetch GET 200 https://registry.npmjs.org/defer-to-connect 42ms (cache miss)
+175 silly packumentCache full:https://registry.npmjs.org/defer-to-connect set size:undefined disposed:false
+176 http fetch GET 200 https://registry.npmjs.org/get-stream 41ms (cache revalidated)
+177 silly packumentCache full:https://registry.npmjs.org/get-stream set size:57536 disposed:false
+178 http fetch GET 200 https://registry.npmjs.org/@types%2fhttp-cache-semantics 45ms (cache miss)
+179 silly packumentCache full:https://registry.npmjs.org/@types%2fhttp-cache-semantics set size:undefined disposed:false
+180 http fetch GET 200 https://registry.npmjs.org/resolve-alpn 43ms (cache miss)
+181 silly packumentCache full:https://registry.npmjs.org/resolve-alpn set size:undefined disposed:false
+182 http fetch GET 200 https://registry.npmjs.org/mimic-response 45ms (cache miss)
+183 silly packumentCache full:https://registry.npmjs.org/mimic-response set size:undefined disposed:false
+184 http fetch GET 200 https://registry.npmjs.org/quick-lru 47ms (cache miss)
+185 silly packumentCache full:https://registry.npmjs.org/quick-lru set size:undefined disposed:false
+186 http fetch GET 200 https://registry.npmjs.org/normalize-url 50ms (cache miss)
+187 silly packumentCache full:https://registry.npmjs.org/normalize-url set size:undefined disposed:false
+188 http fetch GET 200 https://registry.npmjs.org/@types%2fnode 69ms (cache revalidated)
+189 silly packumentCache full:https://registry.npmjs.org/@types%2fnode set size:11088606 disposed:false
+190 http fetch GET 200 https://registry.npmjs.org/@types%2fnode 181ms (cache revalidated)
+191 silly packumentCache full:https://registry.npmjs.org/@types%2fnode set size:11088606 disposed:false
+192 http fetch GET 200 https://registry.npmjs.org/keyv 262ms (cache miss)
+193 silly packumentCache full:https://registry.npmjs.org/keyv set size:undefined disposed:false
+194 http fetch GET 200 https://registry.npmjs.org/clone-response 265ms (cache miss)
+195 silly packumentCache full:https://registry.npmjs.org/clone-response set size:undefined disposed:false
+196 http fetch GET 200 https://registry.npmjs.org/@types%2fkeyv 268ms (cache miss)
+197 silly packumentCache full:https://registry.npmjs.org/@types%2fkeyv set size:undefined disposed:false
+198 http fetch GET 200 https://registry.npmjs.org/http-cache-semantics 266ms (cache miss)
+199 silly packumentCache full:https://registry.npmjs.org/http-cache-semantics set size:undefined disposed:false
+200 silly placeDep node_modules/@expo/ngrok defer-to-connect@2.0.1 OK for: @szmarczak/http-timer@4.0.6 want: ^2.0.0
+201 silly placeDep node_modules/@expo/ngrok @types/http-cache-semantics@4.2.0 OK for: @types/cacheable-request@6.0.3 want: *
+202 silly placeDep node_modules/@expo/ngrok @types/keyv@3.1.4 OK for: @types/cacheable-request@6.0.3 want: ^3.1.4
+203 silly placeDep node_modules/@expo/ngrok @types/node@26.2.0 OK for: @types/cacheable-request@6.0.3 want: *
+204 silly fetch manifest undici-types@~8.3.0
+205 silly packumentCache full:https://registry.npmjs.org/undici-types cache-miss
+206 http fetch GET 200 https://registry.npmjs.org/undici-types 25ms (cache revalidated)
+207 silly packumentCache full:https://registry.npmjs.org/undici-types set size:250438 disposed:false
+208 silly placeDep node_modules/@expo/ngrok undici-types@8.3.0 OK for: @types/node@26.2.0 want: ~8.3.0
+209 silly placeDep node_modules/@expo/ngrok clone-response@1.0.3 OK for: cacheable-request@7.0.4 want: ^1.0.2
+210 silly placeDep node_modules/@expo/ngrok get-stream@5.2.0 OK for: cacheable-request@7.0.4 want: ^5.1.0
+211 silly placeDep node_modules/@expo/ngrok http-cache-semantics@4.2.0 OK for: cacheable-request@7.0.4 want: ^4.0.0
+212 silly placeDep node_modules/@expo/ngrok keyv@4.5.4 OK for: cacheable-request@7.0.4 want: ^4.0.0
+213 silly placeDep node_modules/@expo/ngrok normalize-url@6.1.0 OK for: cacheable-request@7.0.4 want: ^6.0.1
+214 silly fetch manifest mimic-response@^1.0.0
+215 silly packumentCache full:https://registry.npmjs.org/mimic-response cache-miss
+216 silly fetch manifest pump@^3.0.0
+217 silly packumentCache full:https://registry.npmjs.org/pump cache-miss
+218 silly fetch manifest json-buffer@3.0.1
+219 silly packumentCache full:https://registry.npmjs.org/json-buffer cache-miss
+220 http cache https://registry.npmjs.org/mimic-response 4ms (cache hit)
+221 silly packumentCache full:https://registry.npmjs.org/mimic-response set size:20174 disposed:false
+222 http fetch GET 200 https://registry.npmjs.org/pump 25ms (cache revalidated)
+223 silly packumentCache full:https://registry.npmjs.org/pump set size:41178 disposed:false
+224 http fetch GET 200 https://registry.npmjs.org/json-buffer 26ms (cache miss)
+225 silly packumentCache full:https://registry.npmjs.org/json-buffer set size:undefined disposed:false
+226 silly placeDep node_modules/@expo/ngrok mimic-response@1.0.1 OK for: clone-response@1.0.3 want: ^1.0.0
+227 silly placeDep node_modules/@expo/ngrok/node_modules/decompress-response mimic-response@3.1.0 OK for: decompress-response@6.0.0 want: ^3.1.0
+228 silly placeDep node_modules/@expo/ngrok pump@3.0.4 OK for: get-stream@5.2.0 want: ^3.0.0
+229 silly fetch manifest end-of-stream@^1.1.0
+230 silly packumentCache full:https://registry.npmjs.org/end-of-stream cache-miss
+231 silly fetch manifest once@^1.3.1
+232 silly packumentCache full:https://registry.npmjs.org/once cache-miss
+233 http fetch GET 200 https://registry.npmjs.org/end-of-stream 24ms (cache revalidated)
+234 silly packumentCache full:https://registry.npmjs.org/end-of-stream set size:27842 disposed:false
+235 http fetch GET 200 https://registry.npmjs.org/once 28ms (cache revalidated)
+236 silly packumentCache full:https://registry.npmjs.org/once set size:11752 disposed:false
+237 silly placeDep node_modules/@expo/ngrok quick-lru@5.1.1 OK for: http2-wrapper@1.0.3 want: ^5.1.1
+238 silly placeDep node_modules/@expo/ngrok resolve-alpn@1.2.1 OK for: http2-wrapper@1.0.3 want: ^1.0.0
+239 silly placeDep node_modules/@expo/ngrok json-buffer@3.0.1 OK for: keyv@4.5.4 want: 3.0.1
+240 silly placeDep node_modules/@expo/ngrok end-of-stream@1.4.5 OK for: pump@3.0.4 want: ^1.1.0
+241 silly placeDep node_modules/@expo/ngrok once@1.4.0 OK for: pump@3.0.4 want: ^1.3.1
+242 silly fetch manifest once@^1.4.0
+243 silly packumentCache full:https://registry.npmjs.org/once cache-hit
+244 silly fetch manifest wrappy@1
+245 silly packumentCache full:https://registry.npmjs.org/wrappy cache-miss
+246 http fetch GET 200 https://registry.npmjs.org/wrappy 25ms (cache revalidated)
+247 silly packumentCache full:https://registry.npmjs.org/wrappy set size:7682 disposed:false
+248 silly placeDep node_modules/@expo/ngrok wrappy@1.0.2 OK for: once@1.4.0 want: 1
+249 silly reify moves {}
+250 verbose stack Error: EACCES: permission denied, mkdir '/usr/local/lib/node_modules/@expo'
+250 verbose stack     at async mkdir (node:internal/fs/promises:858:10)
+250 verbose stack     at async /usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:624:20
+250 verbose stack     at async Promise.allSettled (index 0)
+250 verbose stack     at async [reifyPackages] (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:325:11)
+250 verbose stack     at async Arborist.reify (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:142:5)
+250 verbose stack     at async Install.exec (/usr/local/lib/node_modules/npm/lib/commands/install.js:150:5)
+250 verbose stack     at async Npm.exec (/usr/local/lib/node_modules/npm/lib/npm.js:207:9)
+250 verbose stack     at async module.exports (/usr/local/lib/node_modules/npm/lib/cli/entry.js:74:5)
+251 error code EACCES
+252 error syscall mkdir
+253 error path /usr/local/lib/node_modules/@expo
+254 error errno -13
+255 error Error: EACCES: permission denied, mkdir '/usr/local/lib/node_modules/@expo'
+255 error     at async mkdir (node:internal/fs/promises:858:10)
+255 error     at async /usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:624:20
+255 error     at async Promise.allSettled (index 0)
+255 error     at async [reifyPackages] (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:325:11)
+255 error     at async Arborist.reify (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:142:5)
+255 error     at async Install.exec (/usr/local/lib/node_modules/npm/lib/commands/install.js:150:5)
+255 error     at async Npm.exec (/usr/local/lib/node_modules/npm/lib/npm.js:207:9)
+255 error     at async module.exports (/usr/local/lib/node_modules/npm/lib/cli/entry.js:74:5) {
+255 error   errno: -13,
+255 error   code: 'EACCES',
+255 error   syscall: 'mkdir',
+255 error   path: '/usr/local/lib/node_modules/@expo'
+255 error }
+256 error
+256 error The operation was rejected by your operating system.
+256 error It is likely you do not have the permissions to access this file as the current user
+256 error
+256 error If you believe this might be a permissions issue, please double-check the
+256 error permissions of the file and its containing directories, or try running
+256 error the command again as root/Administrator.
+257 silly unfinished npm timer reify 1787366415738
+258 silly unfinished npm timer reify:createSparse 1787366417243
+259 verbose cwd /Users/abdiabdoulatif/Documents/My New Apps/bingo app/bingo-journal 2
+260 verbose os Darwin 25.5.0
+261 verbose node v22.17.0
+262 verbose npm  v10.9.2
+263 verbose exit -13
+264 verbose code -13
+265 error A complete log of this run can be found in: /Users/abdiabdoulatif/Documents/My New Apps/bingo app/bingo-journal 2/.npm-cache/_logs/2026-08-22T02_40_15_172Z-debug-0.log
