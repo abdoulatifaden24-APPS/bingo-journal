@@ -143,4 +143,59 @@ export interface SyncState {
   lastError: string | null;
 }
 
+// -------------------------------------------------------------
+// BILLS & BUDGETING TYPES
+// -------------------------------------------------------------
 
+export type BillCategory =
+  | "housing"      // Rent, Mortgage
+  | "vehicle"      // Truck payment, car note, auto repair, gas
+  | "utilities"    // Water, power, electric, heating, trash
+  | "insurance"    // Auto, home, health, life
+  | "phone"        // Cell phone, internet, cable
+  | "groceries"    // Food, supplies
+  | "credit"       // Credit cards, personal loans
+  | "entertainment"// Bingo bankroll, streaming
+  | "other";       // Miscellaneous
+
+export type BillFrequency = "monthly" | "biweekly" | "weekly" | "once";
+
+export interface BillItem {
+  id: string;
+  title: string;
+  amount: number;
+  dueDate: DateKey; // "YYYY-MM-DD"
+  category: BillCategory;
+  frequency: BillFrequency;
+  isPaid: boolean;
+  paidDate?: string | null;
+  reminderEnabled: boolean;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  syncStatus?: SyncStatus;
+  syncedAt?: string | null;
+  userId?: string | null;
+  isDeleted?: boolean;
+}
+
+export type NewBillItem = Omit<BillItem, "id" | "createdAt" | "updatedAt">;
+
+export interface MonthlyBudgetConfig {
+  monthlyIncome: number;
+  savingsGoalPercent: number; // e.g. 20%
+  bingoBankrollPercent: number; // e.g. 10%
+  fixedNotes?: string;
+}
+
+export interface BudgetSummary {
+  monthlyIncome: number;
+  totalBills: number;
+  paidBills: number;
+  unpaidBills: number;
+  overdueBills: number;
+  savingsBuffer: number;
+  safeBingoBankroll: number;
+  actualBingoSpent: number;
+  netRemaining: number;
+}

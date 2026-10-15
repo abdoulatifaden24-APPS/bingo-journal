@@ -450,3 +450,72 @@ export function getRandomBookRecommendation(): BookRecommendation {
 export function getRandomEducationalContent(): EducationalContent {
   return EDUCATIONAL_CONTENT[Math.floor(Math.random() * EDUCATIONAL_CONTENT.length)];
 }
+
+/**
+ * Schedule a friendly notification for an upcoming bill (e.g. Rent, Truck payment, Water)
+ * Fires 1 day before the due date at 9:00 AM, or immediately on due morning if tomorrow is due.
+ */
+export async function scheduleBillReminderNotification(
+  billId: string,
+  title: string,
+  amount: number,
+  dueDateStr: string,
+  currencySymbol = "$"
+): Promise<boolean> {
+  try {
+    if (Platform.OS === "web") return false;
+
+    const parts = dueDateStr.split("-").map(Number);
+    if (parts.length !== 3) return false;
+    const [year, month, day] = parts;
+    
+    // Set reminder for the morning before due date
+    const triggerDate = new Date(year, month - 1, day - 1, 9, 0, 0);
+    const now = new Date();
+
+    // If day before has already passed, schedule for 8:00 AM on due day
+    let finalTriggerDate = triggerDate;
+    if (triggerDate.getTime() <= now.getTime()) {
+      finalTriggerDate = new Date(year, month - 1, day, 8, 0, 0);
+    }
+
+    if (finalTriggerDate.getTime() <= now.getTime()) {
+      // Due date is in the past
+      return false;
+    }
+
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== "granted") {
+      const request = await Notifications.requestPermissionsAsync();
+      if (request.status !== "granted") return false;
+    }
+
+    await Notifications.scheduleNotificationAsync({
+      identifier: `bill_reminder_${billId}`,
+      content: {
+        title: `📑 Bill Due Soon: ${title}`,
+        body: `Reminder: Your ${title} payment of ${currencySymbol}${amount.toFixed(2)} is due on ${dueDateStr}. Keep your bingo bankroll secure!`,
+        sound: true,
+        data: { billId, type: "bill_reminder" }
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: finalTriggerDate
+      }
+    });
+
+    return true;
+  } catch (err) {
+    console.warn("Failed to schedule bill reminder:", err);
+    return false;
+  }
+}
+
+export async function cancelBillReminderNotification(billId: string): Promise<void> {
+  try {
+    if (Platform.OS === "web") return;
+    await Notifications.cancelScheduledNotificationAsync(`bill_reminder_${billId}`);
+  } catch {
+    // Ignore error if not found
+  }
+}

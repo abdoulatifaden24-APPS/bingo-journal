@@ -1,7 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { LayoutGrid, History as HistoryIcon, BarChart2, Settings as SettingsIcon, CalendarDays, Sparkles } from "lucide-react-native";
+import { LayoutGrid, History as HistoryIcon, BarChart2, Settings as SettingsIcon, CalendarDays, Sparkles, WalletCards } from "lucide-react-native";
 import { RootStackParamList, MainTabsParamList } from "./types";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -9,7 +9,9 @@ import { useAuthStore } from "@/store/useAuthStore";
 import WelcomeScreen from "@/screens/WelcomeScreen";
 import AuthScreen from "@/screens/AuthScreen";
 import DashboardScreen from "@/screens/DashboardScreen";
+import BudgetScreen from "@/screens/BudgetScreen";
 import CalendarScreen from "@/screens/CalendarScreen";
+import AnalyticsScreen from "@/screens/AnalyticsScreen";
 import HistoryScreen from "@/screens/HistoryScreen";
 import StatisticsScreen from "@/screens/StatisticsScreen";
 import MyLuckySymbolScreen from "@/screens/MyLuckySymbolScreen";
@@ -51,19 +53,25 @@ function MainTabs() {
         options={{ tabBarIcon: ({ color, size }) => <LayoutGrid color={color} size={size} /> }}
       />
       <Tab.Screen
+        name="Budget"
+        component={BudgetScreen}
+        options={{
+          tabBarLabel: "Budget",
+          tabBarIcon: ({ color, size }) => <WalletCards color={color} size={size} />
+        }}
+      />
+      <Tab.Screen
         name="Calendar"
         component={CalendarScreen}
         options={{ tabBarIcon: ({ color, size }) => <CalendarDays color={color} size={size} /> }}
       />
       <Tab.Screen
-        name="History"
-        component={HistoryScreen}
-        options={{ tabBarIcon: ({ color, size }) => <HistoryIcon color={color} size={size} /> }}
-      />
-      <Tab.Screen
-        name="Statistics"
-        component={StatisticsScreen}
-        options={{ tabBarIcon: ({ color, size }) => <BarChart2 color={color} size={size} /> }}
+        name="Analytics"
+        component={AnalyticsScreen}
+        options={{
+          tabBarLabel: "Analytics",
+          tabBarIcon: ({ color, size }) => <BarChart2 color={color} size={size} />
+        }}
       />
       <Tab.Screen
         name="MyLuckySymbol"
@@ -180,6 +188,50 @@ export default function RootNavigator() {
             options={{
               headerShown: true,
               headerTitle: "Achievements & Badges",
+              headerStyle: { backgroundColor: palette.surface },
+              headerTintColor: palette.textPrimary,
+              headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="Budget"
+            component={BudgetScreen}
+            options={{
+              headerShown: true,
+              headerTitle: "Budget & Cashflow",
+              headerStyle: { backgroundColor: palette.surface },
+              headerTintColor: palette.textPrimary,
+              headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="Analytics"
+            component={AnalyticsScreen}
+            options={{
+              headerShown: true,
+              headerTitle: "Analytics & History",
+              headerStyle: { backgroundColor: palette.surface },
+              headerTintColor: palette.textPrimary,
+              headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="History"
+            component={HistoryScreen}
+            options={{
+              headerShown: true,
+              headerTitle: "Game History",
+              headerStyle: { backgroundColor: palette.surface },
+              headerTintColor: palette.textPrimary,
+              headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="Statistics"
+            component={StatisticsScreen}
+            options={{
+              headerShown: true,
+              headerTitle: "Statistics & Insights",
               headerStyle: { backgroundColor: palette.surface },
               headerTintColor: palette.textPrimary,
               headerBackTitle: "Back"

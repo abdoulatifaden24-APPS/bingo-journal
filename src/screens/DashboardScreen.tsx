@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, ScrollView, RefreshControl } from "react-native";
+import { View, Text, ScrollView, RefreshControl, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Plus, TrendingUp, Gamepad2, Percent, Wallet } from "lucide-react-native";
+import { Plus, TrendingUp, Gamepad2, Percent, Wallet, WalletCards, ArrowRight, Sparkles } from "lucide-react-native";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useSyncStore } from "@/store/useSyncStore";
+import { useBudgetStore, getBillsForMonth, computeBudgetSummary } from "@/store/useBudgetStore";
 import { RootStackParamList } from "@/navigation/types";
 import SummaryCard from "@/components/SummaryCard";
 import GameListItem from "@/components/GameListItem";
@@ -45,12 +46,32 @@ export default function DashboardScreen() {
     (s) => s.dismissUnlockCelebration
   );
 
+  const budgetBills = useBudgetStore((s) => s.bills);
+  const budgetConfig = useBudgetStore((s) => s.config);
+  const loadBudget = useBudgetStore((s) => s.loadBudget);
+
   const stats = useMemo(() => computeDashboardStats(games), [games]);
   const monthly = useMemo(() => computeMonthlySummary(games, 6), [games]);
   const recentGames = useMemo(() => games.slice(0, 5), [games]);
 
+  const now = new Date();
+  const currentMonthBills = useMemo(
+    () => getBillsForMonth(budgetBills, now.getFullYear(), now.getMonth()),
+    [budgetBills]
+  );
+  const currentMonthSpend = useMemo(() => {
+    const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    return games
+      .filter((g) => g.dateTime.startsWith(monthPrefix))
+      .reduce((sum, g) => sum + g.buyIn, 0);
+  }, [games]);
+  const budgetSummary = useMemo(
+    () => computeBudgetSummary(currentMonthBills, budgetConfig, currentMonthSpend),
+    [currentMonthBills, budgetConfig, currentMonthSpend]
+  );
+
   const handleRefresh = async () => {
-    await refreshGames();
+    await Promise.all([refreshGames(), loadBudget()]);
     if (useSyncStore.getState().isOnline) {
       await triggerSync();
     }
@@ -119,6 +140,59 @@ export default function DashboardScreen() {
             icon={<Wallet size={14} color={palette.textMuted} />}
           />
         </View>
+
+        {/* Budget & Bankroll Quick Glance Widget */}
+        <Pressable
+          onPress={() => navigation.navigate("Budget" as any)}
+          style={{
+            backgroundColor: palette.surface,
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: palette.border,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, flex: 1 }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: "rgba(255, 184, 0, 0.15)",
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
+              <WalletCards size={22} color="#FFB800" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 15, color: palette.textPrimary }}>
+                  Safe Bingo Bankroll
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: "rgba(16, 185, 129, 0.15)",
+                    paddingHorizontal: 6,
+                    paddingVertical: 1,
+                    borderRadius: 6
+                  }}
+                >
+                  <Text style={{ fontFamily: "Inter_600SemiBold", fontSize: 10, color: "#10B981" }}>
+                    BUDGET
+                  </Text>
+                </View>
+              </View>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 12, color: palette.textMuted }}>
+                Safe to play: {currency}{budgetSummary.safeBingoBankroll.toFixed(0)} • {budgetSummary.unpaidBills > 0 ? `${currency}${budgetSummary.unpaidBills.toFixed(0)} bills pending` : "All bills paid"}
+              </Text>
+            </View>
+          </View>
+          <ArrowRight size={18} color={palette.textMuted} />
+        </Pressable>
 
         {/* Player Level & Milestones Widget */}
         <DashboardAchievementWidget />

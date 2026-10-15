@@ -996,7 +996,9 @@ export function executeCalculateBudgetAndBankroll(args: {
     "🍀 **Lucky AI 3 Golden Rules for Smart Players:**",
     "1. **Cash Envelope Only**: Withdraw only your single-session allowance in physical cash. Never withdraw at the venue ATM.",
     "2. **The 50% Win Vault Rule**: Whenever you hit a jackpot or line win, immediately tuck 50% of the payout into your savings vault, and only re-play with the rest!",
-    "3. **Journal Every Game**: Log each session right here in My Bingo Journal to watch your real ROI and protect your bankroll!"
+    "3. **Journal Every Game**: Log each session right here in My Bingo Journal to watch your real ROI and protect your bankroll!",
+    "",
+    "📊 *Tip*: Check out your new **Budget Tab** in the bottom bar to track all your recurring bills (rent, truck payment, water) in a calendar and Excel spreadsheet!"
   ]
     .filter(Boolean)
     .join("\n");

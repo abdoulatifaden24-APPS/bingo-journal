@@ -54,5 +54,34 @@ export const CREATE_CALENDAR_SYNC_INDEX = `
 CREATE INDEX IF NOT EXISTS idx_calendar_sync ON calendar_notes (sync_status, is_deleted);
 `;
 
+export const CREATE_BILLS_TABLE = `
+CREATE TABLE IF NOT EXISTS bills (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL,
+  amount REAL NOT NULL,
+  dueDate TEXT NOT NULL,
+  category TEXT NOT NULL,
+  frequency TEXT NOT NULL DEFAULT 'monthly',
+  isPaid INTEGER NOT NULL DEFAULT 0,
+  paidDate TEXT,
+  reminderEnabled INTEGER NOT NULL DEFAULT 1,
+  notes TEXT NOT NULL DEFAULT '',
+  createdAt TEXT NOT NULL,
+  updatedAt TEXT NOT NULL,
+  sync_status TEXT NOT NULL DEFAULT 'pending',
+  synced_at TEXT,
+  user_id TEXT,
+  is_deleted INTEGER NOT NULL DEFAULT 0
+);
+`;
+
+export const CREATE_BILLS_DUE_DATE_INDEX = `
+CREATE INDEX IF NOT EXISTS idx_bills_dueDate ON bills (dueDate);
+`;
+
+export const CREATE_BILLS_SYNC_INDEX = `
+CREATE INDEX IF NOT EXISTS idx_bills_sync ON bills (sync_status, is_deleted);
+`;
+
 export const DB_NAME = "bingo_journal.db";
 

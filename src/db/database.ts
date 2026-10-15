@@ -1,5 +1,5 @@
 import * as SQLite from "expo-sqlite";
-import { GameSession, NewGameSession, AppSettings, CalendarNote, DateKey, SyncStatus } from "@/types";
+import { GameSession, NewGameSession, AppSettings, CalendarNote, DateKey, SyncStatus, BillItem, NewBillItem, MonthlyBudgetConfig } from "@/types";
 import {
   CREATE_GAMES_TABLE,
   CREATE_LOCATIONS_INDEX,
@@ -8,6 +8,9 @@ import {
   CREATE_SETTINGS_TABLE,
   CREATE_CALENDAR_NOTES_TABLE,
   CREATE_CALENDAR_SYNC_INDEX,
+  CREATE_BILLS_TABLE,
+  CREATE_BILLS_DUE_DATE_INDEX,
+  CREATE_BILLS_SYNC_INDEX,
   DB_NAME
 } from "./schema";
 
@@ -26,6 +29,7 @@ export async function initDatabase(): Promise<void> {
   await db.execAsync(CREATE_GAMES_TABLE);
   await db.execAsync(CREATE_SETTINGS_TABLE);
   await db.execAsync(CREATE_CALENDAR_NOTES_TABLE);
+  await db.execAsync(CREATE_BILLS_TABLE);
 
   // Migrate existing games table if columns are missing
   try {
@@ -74,6 +78,8 @@ export async function initDatabase(): Promise<void> {
   await db.execAsync(CREATE_DATE_INDEX);
   await db.execAsync(CREATE_GAMES_SYNC_INDEX);
   await db.execAsync(CREATE_CALENDAR_SYNC_INDEX);
+  await db.execAsync(CREATE_BILLS_DUE_DATE_INDEX);
+  await db.execAsync(CREATE_BILLS_SYNC_INDEX);
 }
 
 function generateId(): string {
@@ -530,5 +536,158 @@ export async function getLastSyncTime(): Promise<string | null> {
 
 export async function setLastSyncTime(iso: string): Promise<void> {
   await setSetting("last_sync_timestamp", iso);
+}
+
+// ---------------------------------------------------------------------------
+// BILLS & BUDGETING DATABASE OPERATIONS
+// ---------------------------------------------------------------------------
+
+export interface BillRow {
+  id: string;
+  title: string;
+  amount: number;
+  dueDate: string;
+  category: string;
+  frequency: string;
+  isPaid: number;
+  paidDate: string | null;
+  reminderEnabled: number;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+  sync_status: string;
+  synced_at: string | null;
+  user_id: string | null;
+  is_deleted: number;
+}
+
+export function rowToBillItem(row: BillRow): BillItem {
+  return {
+    id: row.id,
+    title: row.title,
+    amount: row.amount,
+    dueDate: row.dueDate,
+    category: (row.category as BillItem["category"]) || "other",
+    frequency: (row.frequency as BillItem["frequency"]) || "monthly",
+    isPaid: Boolean(row.isPaid),
+    paidDate: row.paidDate,
+    reminderEnabled: Boolean(row.reminderEnabled),
+    notes: row.notes || "",
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    syncStatus: (row.sync_status as SyncStatus) || "pending",
+    syncedAt: row.synced_at,
+    userId: row.user_id,
+    isDeleted: Boolean(row.is_deleted)
+  };
+}
+
+export async function getAllBills(): Promise<BillItem[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<BillRow>(
+    `SELECT * FROM bills WHERE is_deleted = 0 ORDER BY dueDate ASC, title ASC`
+  );
+  return rows.map(rowToBillItem);
+}
+
+export async function insertBill(bill: NewBillItem, userId?: string | null): Promise<BillItem> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  const id = generateId();
+  await db.runAsync(
+    `INSERT INTO bills (id, title, amount, dueDate, category, frequency, isPaid, paidDate, reminderEnabled, notes, createdAt, updatedAt, sync_status, synced_at, user_id, is_deleted)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', NULL, ?, 0)`,
+    id,
+    bill.title,
+    bill.amount,
+    bill.dueDate,
+    bill.category,
+    bill.frequency,
+    bill.isPaid ? 1 : 0,
+    bill.paidDate || null,
+    bill.reminderEnabled ? 1 : 0,
+    bill.notes || "",
+    now,
+    now,
+    userId || null
+  );
+
+  return {
+    ...bill,
+    id,
+    createdAt: now,
+    updatedAt: now,
+    syncStatus: "pending",
+    userId: userId || null,
+    isDeleted: false
+  };
+}
+
+export async function updateBill(id: string, updates: Partial<BillItem>): Promise<BillItem | null> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  const existing = await db.getFirstAsync<BillRow>(`SELECT * FROM bills WHERE id = ? AND is_deleted = 0`, id);
+  if (!existing) return null;
+
+  const current = rowToBillItem(existing);
+  const updated: BillItem = {
+    ...current,
+    ...updates,
+    updatedAt: now,
+    syncStatus: "pending"
+  };
+
+  await db.runAsync(
+    `UPDATE bills
+     SET title = ?, amount = ?, dueDate = ?, category = ?, frequency = ?, isPaid = ?, paidDate = ?, reminderEnabled = ?, notes = ?, updatedAt = ?, sync_status = 'pending'
+     WHERE id = ?`,
+    updated.title,
+    updated.amount,
+    updated.dueDate,
+    updated.category,
+    updated.frequency,
+    updated.isPaid ? 1 : 0,
+    updated.paidDate || null,
+    updated.reminderEnabled ? 1 : 0,
+    updated.notes,
+    now,
+    id
+  );
+
+  return updated;
+}
+
+export async function toggleBillPaid(id: string, isPaid: boolean, paidDate?: string): Promise<BillItem | null> {
+  return updateBill(id, {
+    isPaid,
+    paidDate: isPaid ? (paidDate || new Date().toISOString().split("T")[0]) : null
+  });
+}
+
+export async function deleteBill(id: string): Promise<boolean> {
+  const db = await getDb();
+  const now = new Date().toISOString();
+  await db.runAsync(
+    `UPDATE bills SET is_deleted = 1, updatedAt = ?, sync_status = 'pending' WHERE id = ?`,
+    now,
+    id
+  );
+  return true;
+}
+
+export async function getBudgetConfig(): Promise<MonthlyBudgetConfig> {
+  const saved = await getSetting<MonthlyBudgetConfig>("monthly_budget_configuration");
+  return (
+    saved ?? {
+      monthlyIncome: 3500,
+      savingsGoalPercent: 20,
+      bingoBankrollPercent: 10,
+      fixedNotes: ""
+    }
+  );
+}
+
+export async function saveBudgetConfig(config: MonthlyBudgetConfig): Promise<void> {
+  await setSetting("monthly_budget_configuration", config);
 }
 

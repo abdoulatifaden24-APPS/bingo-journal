@@ -27,6 +27,7 @@ import { useBackgroundSync } from "@/hooks/useBackgroundSync";
 import { initNotificationService } from "@/services/notificationService";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { useAchievementStore } from "@/store/useAchievementStore";
+import { useBudgetStore } from "@/store/useBudgetStore";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -68,6 +69,7 @@ export default function App() {
   const loadSettings = useSettingsStore((s) => s.loadSettings);
   const loadAuth = useAuthStore((s) => s.loadAuth);
   const loadAchievements = useAchievementStore((s) => s.loadAcknowledged);
+  const loadBudget = useBudgetStore((s) => s.loadBudget);
 
   useEffect(() => {
     (async () => {
@@ -78,11 +80,12 @@ export default function App() {
         refreshGames(),
         loadAuth(),
         loadAchievements(),
+        loadBudget(),
         initNotificationService().catch(() => {})
       ]);
       setDbReady(true);
     })();
-  }, [loadSettings, refreshGames, loadAuth, loadAchievements]);
+  }, [loadSettings, refreshGames, loadAuth, loadAchievements, loadBudget]);
 
   const fontsReady = balooLoaded && interLoaded;
   const appReady = fontsReady && dbReady;

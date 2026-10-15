@@ -1,8 +1,8 @@
 export type MainTabsParamList = {
   Dashboard: undefined;
+  Budget: undefined;
   Calendar: undefined;
-  History: undefined;
-  Statistics: undefined;
+  Analytics: undefined;
   MyLuckySymbol: undefined;
   Settings: undefined;
 };
@@ -14,6 +14,10 @@ export type RootStackParamList = {
 
   // App Stack
   MainTabs: undefined;
+  Budget: undefined;
+  Analytics: undefined;
+  History: undefined;
+  Statistics: undefined;
   LogGame: { gameId?: string } | undefined;
   GameDetail: { gameId: string };
   StatsScreen: undefined;
