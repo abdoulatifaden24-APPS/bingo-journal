@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, Pressable, Image } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { MapPin, ImageIcon, CloudUpload } from "lucide-react-native";
 import { GameSession } from "@/types";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -19,8 +20,9 @@ export default function GameListItem({ game, onPress }: GameListItemProps) {
   const isPending = game.syncStatus === "pending";
 
   return (
-    <Pressable
-      onPress={onPress}
+    <Animated.View entering={FadeInDown.duration(260)}>
+      <Pressable
+        onPress={onPress}
       style={{
         backgroundColor: palette.surface,
         borderRadius: 18,
@@ -99,7 +101,8 @@ export default function GameListItem({ game, onPress }: GameListItemProps) {
           Won {formatCurrency(game.winnings, currency)}
         </Text>
       </View>
-    </Pressable>
+      </Pressable>
+    </Animated.View>
   );
 }
 

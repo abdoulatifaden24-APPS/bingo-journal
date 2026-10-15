@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { View, Text, ScrollView, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -14,6 +14,14 @@ import EmptyState from "@/components/EmptyState";
 import PrimaryButton from "@/components/PrimaryButton";
 import BarChart from "@/components/BarChart";
 import SyncStatusBadge from "@/components/SyncStatusBadge";
+import AnimatedGradientHeader from "@/components/AnimatedGradientHeader";
+import DashboardAchievementWidget from "@/components/DashboardAchievementWidget";
+import AchievementUnlockedModal from "@/components/AchievementUnlockedModal";
+import { useAchievementStore } from "@/store/useAchievementStore";
+import AIAssistantModal, {
+  LuckyAIFloatingButton,
+  LuckyAIHeaderButton
+} from "@/components/AIAssistantModal";
 import { computeDashboardStats, computeMonthlySummary } from "@/utils/stats";
 import { formatCurrency, formatSignedCurrency, toPercent } from "@/utils/format";
 
@@ -29,6 +37,14 @@ export default function DashboardScreen() {
   const palette = useSettingsStore((s) => s.palette);
   const currency = useSettingsStore((s) => s.currencySymbol);
 
+  const [aiModalVisible, setAiModalVisible] = useState(false);
+  const newlyUnlockedModalAchievement = useAchievementStore(
+    (s) => s.newlyUnlockedModalAchievement
+  );
+  const dismissUnlockCelebration = useAchievementStore(
+    (s) => s.dismissUnlockCelebration
+  );
+
   const stats = useMemo(() => computeDashboardStats(games), [games]);
   const monthly = useMemo(() => computeMonthlySummary(games, 6), [games]);
   const recentGames = useMemo(() => games.slice(0, 5), [games]);
@@ -42,8 +58,29 @@ export default function DashboardScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.background }} edges={["top"]}>
+      <AnimatedGradientHeader
+        leftElement={
+          <View>
+            <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+              Welcome back
+            </Text>
+            <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 26 }}>
+              <Text style={{ color: palette.textPrimary }}>My</Text>
+              <Text style={{ color: "#FFB800" }}>Lucky</Text>
+              <Text style={{ color: palette.accent }}>Bingo</Text>
+            </Text>
+          </View>
+        }
+        rightElement={
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <LuckyAIHeaderButton onPress={() => setAiModalVisible(true)} />
+            <SyncStatusBadge size="md" />
+          </View>
+        }
+      />
+
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 40 }}
+        contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 120 }}
         refreshControl={
           <RefreshControl
             refreshing={isLoading || isSyncing}
@@ -52,20 +89,6 @@ export default function DashboardScreen() {
           />
         }
       >
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-          <View>
-            <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
-              Welcome back
-            </Text>
-            <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 28 }}>
-              <Text style={{ color: palette.textPrimary }}>My</Text>
-              <Text style={{ color: "#FFB800" }}>Lucky</Text>
-              <Text style={{ color: palette.accent }}>Bingo</Text>
-            </Text>
-          </View>
-
-          <SyncStatusBadge size="md" />
-        </View>
 
         <PrimaryButton
           label="Log New Game"
@@ -96,6 +119,9 @@ export default function DashboardScreen() {
             icon={<Wallet size={14} color={palette.textMuted} />}
           />
         </View>
+
+        {/* Player Level & Milestones Widget */}
+        <DashboardAchievementWidget />
 
         <View
           style={{
@@ -137,6 +163,24 @@ export default function DashboardScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Lucky AI Floating Action Button — overlays above tab bar */}
+      <LuckyAIFloatingButton onPress={() => setAiModalVisible(true)} />
+
+      {/* Lucky AI Full-Screen Chat Modal */}
+      <AIAssistantModal
+        visible={aiModalVisible}
+        onClose={() => setAiModalVisible(false)}
+      />
+
+      {/* Achievement Unlocked Modal */}
+      {Boolean(newlyUnlockedModalAchievement) && (
+        <AchievementUnlockedModal
+          visible={Boolean(newlyUnlockedModalAchievement)}
+          achievement={newlyUnlockedModalAchievement}
+          onClose={dismissUnlockCelebration}
+        />
+      )}
     </SafeAreaView>
   );
 }

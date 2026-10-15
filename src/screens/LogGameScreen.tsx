@@ -18,6 +18,7 @@ import * as Haptics from "expo-haptics";
 import { Calendar, Camera, X, ImagePlus } from "lucide-react-native";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useTheme } from "@/context/ThemeContext";
 import { RootStackParamList } from "@/navigation/types";
 import { GameType, WinningPattern } from "@/types";
 import PatternTag from "@/components/PatternTag";
@@ -39,6 +40,7 @@ export default function LogGameScreen() {
   const editGame = useGameStore((s) => s.editGame);
   const palette = useSettingsStore((s) => s.palette);
   const currency = useSettingsStore((s) => s.currencySymbol);
+  const { triggerCelebration } = useTheme();
 
   const existing = useMemo(() => games.find((g) => g.id === gameId), [games, gameId]);
 
@@ -126,9 +128,13 @@ export default function LogGameScreen() {
         await addGame(payload);
       }
 
-      try {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } catch {}
+      if (parsedWinnings > parsedBuyIn) {
+        triggerCelebration(100);
+      } else {
+        try {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        } catch {}
+      }
 
       navigation.goBack();
     } catch (e) {

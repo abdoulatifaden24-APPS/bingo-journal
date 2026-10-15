@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSettingsStore } from "@/store/useSettingsStore";
 
 interface SummaryCardProps {
@@ -25,7 +26,8 @@ export default function SummaryCard({
     tone === "positive" ? palette.success : tone === "negative" ? palette.danger : palette.textPrimary;
 
   return (
-    <View
+    <Animated.View
+      entering={FadeInDown.duration(280)}
       style={{
         backgroundColor: palette.surface,
         borderRadius: 20,
@@ -67,6 +69,6 @@ export default function SummaryCard({
           {subtext}
         </Text>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }

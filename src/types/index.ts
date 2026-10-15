@@ -84,6 +84,8 @@ export interface AppSettings {
   currencySymbol: string;
   supabaseUrl?: string;
   supabaseAnonKey?: string;
+  geminiApiKey?: string;
+  geminiModel?: string;
 }
 
 // "YYYY-MM-DD" local calendar date key (see utils/dateKey.ts)

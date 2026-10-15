@@ -20,6 +20,7 @@ export type RootStackParamList = {
   Stats: undefined;
   CalendarChallenge: undefined;
   MyLuckySymbol: undefined;
+  Achievements: undefined;
 };
 
 

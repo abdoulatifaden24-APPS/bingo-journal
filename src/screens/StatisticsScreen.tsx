@@ -1,9 +1,12 @@
 import React, { useMemo } from "react";
-import { View, Text, ScrollView } from "react-native";
+import { View, Text, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Trophy, MapPin, Calendar, Percent } from "lucide-react-native";
+import { useNavigation } from "@react-navigation/native";
+import { Trophy, MapPin, Calendar, Percent, ChevronRight } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useAchievementStore } from "@/store/useAchievementStore";
 import EmptyState from "@/components/EmptyState";
 import {
   computeLocationStats,
@@ -77,9 +80,11 @@ function RankRow({
 }
 
 export default function StatisticsScreen() {
+  const navigation = useNavigation<any>();
   const games = useGameStore((s) => s.games);
   const palette = useSettingsStore((s) => s.palette);
   const currency = useSettingsStore((s) => s.currencySymbol);
+  const evaluation = useAchievementStore((s) => s.evaluation);
 
   const locationStats = useMemo(() => computeLocationStats(games), [games]);
   const gameTypeStats = useMemo(() => computeGameTypeStats(games), [games]);
@@ -104,10 +109,66 @@ export default function StatisticsScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.background }} edges={["top"]}>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 24, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 20, paddingBottom: 40 }}>
         <Text style={{ color: palette.textPrimary, fontFamily: "Baloo2_700Bold", fontSize: 26 }}>
           Statistics
         </Text>
+
+        {/* Player Rank & Achievements Banner */}
+        <Pressable
+          onPress={() => {
+            try {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            } catch {}
+            navigation.navigate("Achievements");
+          }}
+          style={({ pressed }) => ({
+            backgroundColor: palette.surface,
+            borderRadius: 18,
+            padding: 14,
+            borderWidth: 1.5,
+            borderColor: `${palette.accent}45`,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            opacity: pressed ? 0.85 : 1
+          })}
+        >
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: `${palette.accent}20`,
+                alignItems: "center",
+                justifyContent: "center",
+                borderWidth: 1.5,
+                borderColor: palette.accent
+              }}
+            >
+              <Text style={{ fontSize: 24 }}>{evaluation.rank.badgeEmoji}</Text>
+            </View>
+
+            <View style={{ gap: 2 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 16, color: palette.textPrimary }}>
+                  Level {evaluation.rank.level} · {evaluation.rank.title}
+                </Text>
+              </View>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 11, color: palette.textMuted }}>
+                {evaluation.unlockedCount} / {evaluation.totalCount} Badges · {evaluation.rank.currentXP} XP
+              </Text>
+            </View>
+          </View>
+
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+            <Text style={{ fontFamily: "Inter_700Bold", fontSize: 11, color: palette.accent }}>
+              Badges
+            </Text>
+            <ChevronRight size={16} color={palette.accent} />
+          </View>
+        </Pressable>
 
         <View
           style={{

@@ -24,6 +24,9 @@ import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useBackgroundSync } from "@/hooks/useBackgroundSync";
+import { initNotificationService } from "@/services/notificationService";
+import { ThemeProvider } from "@/context/ThemeContext";
+import { useAchievementStore } from "@/store/useAchievementStore";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -64,15 +67,22 @@ export default function App() {
   const refreshGames = useGameStore((s) => s.refresh);
   const loadSettings = useSettingsStore((s) => s.loadSettings);
   const loadAuth = useAuthStore((s) => s.loadAuth);
+  const loadAchievements = useAchievementStore((s) => s.loadAcknowledged);
 
   useEffect(() => {
     (async () => {
       await initDatabase();
       await initSupabase();
-      await Promise.all([loadSettings(), refreshGames(), loadAuth()]);
+      await Promise.all([
+        loadSettings(),
+        refreshGames(),
+        loadAuth(),
+        loadAchievements(),
+        initNotificationService().catch(() => {})
+      ]);
       setDbReady(true);
     })();
-  }, [loadSettings, refreshGames, loadAuth]);
+  }, [loadSettings, refreshGames, loadAuth, loadAchievements]);
 
   const fontsReady = balooLoaded && interLoaded;
   const appReady = fontsReady && dbReady;
@@ -92,9 +102,11 @@ export default function App() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
-      <MainAppShell />
-    </GestureHandlerRootView>
+    <ThemeProvider>
+      <GestureHandlerRootView style={{ flex: 1 }} onLayout={onLayoutRootView}>
+        <MainAppShell />
+      </GestureHandlerRootView>
+    </ThemeProvider>
   );
 }
 

@@ -10,12 +10,16 @@ interface SettingsState extends AppSettings {
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setAccent: (accent: ThemeAccent) => Promise<void>;
   setCurrencySymbol: (symbol: string) => Promise<void>;
+  setGeminiApiKey: (key: string) => Promise<void>;
+  setGeminiModel: (model: string) => Promise<void>;
 }
 
 const DEFAULTS: AppSettings = {
   themeMode: "dark",
   accent: "pink",
-  currencySymbol: "$"
+  currencySymbol: "$",
+  geminiApiKey: "",
+  geminiModel: "gemini-2.5-flash"
 };
 
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -46,5 +50,15 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setCurrencySymbol: async (symbol) => {
     await setSetting("currencySymbol", symbol);
     set({ currencySymbol: symbol });
+  },
+
+  setGeminiApiKey: async (key: string) => {
+    await setSetting("geminiApiKey", key.trim());
+    set({ geminiApiKey: key.trim() });
+  },
+
+  setGeminiModel: async (model: string) => {
+    await setSetting("geminiModel", model);
+    set({ geminiModel: model });
   }
 }));

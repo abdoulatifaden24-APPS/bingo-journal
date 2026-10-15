@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { executeSync, SyncResult } from "@/services/syncEngine";
 import { getUnsyncedCounts, getLastSyncTime } from "@/db/database";
-import { useGameStore } from "@/store/useGameStore";
 import { useCalendarStore } from "@/store/useCalendarStore";
 
 interface SyncStoreState {
@@ -78,6 +77,7 @@ export const useSyncStore = create<SyncStoreState>((set, get) => ({
 
       // If any items were pulled or updated, refresh in-memory stores
       if (result.pulledCount > 0) {
+        const { useGameStore } = require("@/store/useGameStore");
         useGameStore.getState().refresh();
       }
 

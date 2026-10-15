@@ -18,6 +18,7 @@ import LogGameScreen from "@/screens/LogGameScreen";
 import GameDetailScreen from "@/screens/GameDetailScreen";
 import StatsScreen from "@/screens/StatsScreen";
 import CalendarChallengeScreen from "@/screens/CalendarChallengeScreen";
+import AchievementsScreen from "@/screens/AchievementsScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabsParamList>();
@@ -168,6 +169,17 @@ export default function RootNavigator() {
             options={{
               headerShown: true,
               headerTitle: "My Lucky Symbols",
+              headerStyle: { backgroundColor: palette.surface },
+              headerTintColor: palette.textPrimary,
+              headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="Achievements"
+            component={AchievementsScreen}
+            options={{
+              headerShown: true,
+              headerTitle: "Achievements & Badges",
               headerStyle: { backgroundColor: palette.surface },
               headerTintColor: palette.textPrimary,
               headerBackTitle: "Back"

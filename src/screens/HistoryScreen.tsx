@@ -91,7 +91,6 @@ export default function HistoryScreen() {
         <FlashList
           data={filtered}
           keyExtractor={(item) => item.id}
-          estimatedItemSize={76}
           contentContainerStyle={{ padding: 20, paddingTop: 8, paddingBottom: 24 }}
           ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
           renderItem={({ item }) => (
