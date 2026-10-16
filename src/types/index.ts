@@ -127,6 +127,8 @@ export interface UserProfile {
   isTrialActive: boolean;
   trialExpiresAt: string;
   createdAt: string;
+  displayName?: string;
+  authProvider?: "email" | "google" | "apple";
 }
 
 export interface AuthState {

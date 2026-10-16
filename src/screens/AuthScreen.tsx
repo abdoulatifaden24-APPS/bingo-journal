@@ -21,12 +21,18 @@ import {
   Sparkles,
   CheckCircle2,
   ArrowRight,
-  LogIn
+  LogIn,
+  ShieldCheck,
+  HelpCircle,
+  KeyRound
 } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useAuthStore } from "@/store/useAuthStore";
 import { RootStackParamList } from "@/navigation/types";
 import PrimaryButton from "@/components/PrimaryButton";
+import SocialAuthButtons from "@/components/SocialAuthButtons";
+import ForgotPasswordModal from "@/components/ForgotPasswordModal";
 
 type AuthScreenRouteProp = RouteProp<RootStackParamList, "Auth">;
 
@@ -40,12 +46,31 @@ export default function AuthScreen() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [forgotPasswordVisible, setForgotPasswordVisible] = useState(false);
 
   const palette = useSettingsStore((s) => s.palette);
   const login = useAuthStore((s) => s.login);
   const register = useAuthStore((s) => s.register);
 
   const isRegister = mode === "register";
+
+  const handleOpenTerms = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Alert.alert(
+      "Terms of Service",
+      "1. Non-Gambling Journaling & Entertainment:\nMy Lucky Bingo Journal is a personal record-keeping, statistics, and budgeting tool. This application does NOT conduct real-money gambling, host bingo games for money, or pay cash prizes.\n\n2. Free Trial & VIP Access:\nNew accounts receive a 48-Hour Free Trial. Pro VIP subscriptions renew automatically through your Apple App Store / Google Play account unless cancelled at least 24 hours prior to renewal.\n\n3. Data Security:\nYour account credentials and game data are strictly protected and never shared.",
+      [{ text: "I Agree" }]
+    );
+  };
+
+  const handleOpenPrivacy = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Alert.alert(
+      "Privacy Policy",
+      "1. Local-First Privacy:\nAll bingo game sessions, winnings, buy-ins, and personal bankroll budgets are kept private on your device with optional encrypted cloud backup.\n\n2. Zero Data Selling:\nWe do not sell, rent, or trade your gaming statistics or financial entries to advertisers or data brokers.\n\n3. Export & Delete:\nYou have the right to export all logs to CSV or erase your account data at any time.",
+      [{ text: "Understood" }]
+    );
+  };
 
   const handleSubmit = async () => {
     setErrorMessage(null);
@@ -86,7 +111,8 @@ export default function AuthScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: palette.background }]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
       >
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -250,6 +276,9 @@ export default function AuthScreen() {
             </View>
           )}
 
+          {/* Social Authentication Options */}
+          <SocialAuthButtons onError={(err) => setErrorMessage(err)} />
+
           {/* Input Form */}
           <View style={styles.formSection}>
             {/* Email Field */}
@@ -285,9 +314,25 @@ export default function AuthScreen() {
 
             {/* Password Field */}
             <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: palette.textSecondary }]}>
-                Password
-              </Text>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                <Text style={[styles.inputLabel, { color: palette.textSecondary }]}>
+                  Password
+                </Text>
+                {!isRegister && (
+                  <Pressable
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setForgotPasswordVisible(true);
+                    }}
+                    hitSlop={8}
+                  >
+                    <Text style={{ fontFamily: "Inter_600SemiBold", fontSize: 12, color: palette.accent }}>
+                      Forgot Password?
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
               <View
                 style={[
                   styles.inputWrapper,
@@ -349,6 +394,28 @@ export default function AuthScreen() {
             />
           </View>
 
+          {/* Compliance & Legal Disclaimer Footer */}
+          <View style={styles.complianceContainer}>
+            <Text style={[styles.complianceText, { color: palette.textMuted }]}>
+              By continuing, you agree to our{" "}
+              <Text onPress={handleOpenTerms} style={[styles.complianceLink, { color: palette.accent }]}>
+                Terms of Service
+              </Text>{" "}
+              and acknowledge our{" "}
+              <Text onPress={handleOpenPrivacy} style={[styles.complianceLink, { color: palette.accent }]}>
+                Privacy Policy
+              </Text>
+              .
+            </Text>
+
+            <View style={styles.trustBadgeRow}>
+              <ShieldCheck size={14} color={palette.success} />
+              <Text style={[styles.trustBadgeText, { color: palette.textMuted }]}>
+                256-Bit SSL Encrypted • Offline-First Storage • No Gambling
+              </Text>
+            </View>
+          </View>
+
           {/* Mode Switch Link */}
           <Pressable
             onPress={() => {
@@ -366,6 +433,13 @@ export default function AuthScreen() {
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Forgot Password Modal */}
+      <ForgotPasswordModal
+        visible={forgotPasswordVisible}
+        onClose={() => setForgotPasswordVisible(false)}
+        initialEmail={email}
+      />
     </SafeAreaView>
   );
 }
@@ -507,5 +581,32 @@ const styles = StyleSheet.create({
   switchModePrompt: {
     fontFamily: "Inter_400Regular",
     fontSize: 13
+  },
+  complianceContainer: {
+    alignItems: "center",
+    gap: 10,
+    marginTop: 6,
+    paddingHorizontal: 8
+  },
+  complianceText: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 11,
+    textAlign: "center",
+    lineHeight: 16
+  },
+  complianceLink: {
+    fontFamily: "Inter_600SemiBold",
+    textDecorationLine: "underline"
+  },
+  trustBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 4
+  },
+  trustBadgeText: {
+    fontFamily: "Inter_400Regular",
+    fontSize: 10,
+    letterSpacing: 0.2
   }
 });
