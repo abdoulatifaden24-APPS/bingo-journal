@@ -519,3 +519,48 @@ export async function cancelBillReminderNotification(billId: string): Promise<vo
     // Ignore error if not found
   }
 }
+
+/**
+ * Send an immediate alert when user reaches 80% or 100% of their monthly bingo spending limit
+ */
+export async function sendBudgetAlertNotification(
+  level: 80 | 100,
+  spent: number,
+  limit: number,
+  currency = "$"
+): Promise<boolean> {
+  try {
+    if (Platform.OS === "web") return false;
+
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== "granted") {
+      const request = await Notifications.requestPermissionsAsync();
+      if (request.status !== "granted") return false;
+    }
+
+    const is100 = level === 100;
+    const title = is100
+      ? "🚨 Monthly Bingo Limit Reached!"
+      : "⚠️ Approaching Bingo Budget Limit (80%)";
+
+    const body = is100
+      ? `You have spent ${currency}${spent.toFixed(0)} of your ${currency}${limit.toFixed(0)} limit. Protect your rent & bills—lock in your bankroll!`
+      : `You have spent ${currency}${spent.toFixed(0)} of your ${currency}${limit.toFixed(0)} limit (80% used). Play mindfully for the rest of the month!`;
+
+    await Notifications.scheduleNotificationAsync({
+      identifier: `budget_alert_${level}_${new Date().toISOString().slice(0, 7)}`,
+      content: {
+        title,
+        body,
+        sound: true,
+        data: { type: "budget_limit_alert", level, spent, limit }
+      },
+      trigger: null // immediate delivery
+    });
+
+    return true;
+  } catch (err) {
+    console.warn("Failed to send budget alert notification:", err);
+    return false;
+  }
+}

@@ -28,7 +28,9 @@ import {
   Droplets,
   Zap,
   Shield,
-  Smartphone
+  Smartphone,
+  ShieldAlert,
+  Bell
 } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -41,6 +43,7 @@ import BillsExcelTable from "@/components/BillsExcelTable";
 import BillsCalendarView from "@/components/BillsCalendarView";
 import AddBillModal from "@/components/AddBillModal";
 import SetIncomeModal from "@/components/SetIncomeModal";
+import BudgetPlannerModal from "@/components/BudgetPlannerModal";
 
 export default function BudgetScreen() {
   const palette = useSettingsStore((s) => s.palette);
@@ -79,6 +82,7 @@ export default function BudgetScreen() {
   // Local state for modals
   const [addModalVisible, setAddModalVisible] = useState(false);
   const [incomeModalVisible, setIncomeModalVisible] = useState(false);
+  const [plannerModalVisible, setPlannerModalVisible] = useState(false);
   const [editingBill, setEditingBill] = useState<BillItem | null>(null);
   const [defaultDateForModal, setDefaultDateForModal] = useState<string | undefined>(undefined);
   const [refreshing, setRefreshing] = useState(false);
@@ -269,6 +273,67 @@ export default function BudgetScreen() {
           </Pressable>
         </View>
 
+        {/* Visual 80% / 100% Budget Warning Alert Banners */}
+        {summary.budgetStatus === "critical_100" && (
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+              setPlannerModalVisible(true);
+            }}
+            style={{
+              backgroundColor: "rgba(239, 68, 68, 0.15)",
+              borderRadius: 16,
+              padding: 14,
+              borderWidth: 1.5,
+              borderColor: "#EF4444",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10
+            }}
+          >
+            <ShieldAlert size={22} color="#EF4444" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 14, color: "#EF4444" }}>
+                CRITICAL LIMIT REACHED (100%)
+              </Text>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 11, color: palette.textPrimary }}>
+                Spent {currency}{summary.actualBingoSpent.toFixed(0)} of {currency}{summary.monthlyBingoLimit.toFixed(0)} limit. Tap to adjust limit or lock bankroll.
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#EF4444" />
+          </Pressable>
+        )}
+
+        {summary.budgetStatus === "warning_80" && (
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              setPlannerModalVisible(true);
+            }}
+            style={{
+              backgroundColor: "rgba(245, 158, 11, 0.15)",
+              borderRadius: 16,
+              padding: 14,
+              borderWidth: 1.5,
+              borderColor: "#F59E0B",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10
+            }}
+          >
+            <AlertTriangle size={22} color="#F59E0B" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 14, color: "#F59E0B" }}>
+                80% BUDGET ALERT TRIGGERED
+              </Text>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 11, color: palette.textPrimary }}>
+                {summary.budgetPercentUsed}% used ({currency}{summary.actualBingoSpent.toFixed(0)}). Only {currency}{summary.budgetRemaining.toFixed(0)} safe funds remaining.
+              </Text>
+            </View>
+            <ChevronRight size={18} color="#F59E0B" />
+          </Pressable>
+        )}
+
         {/* 4 Financial KPI Summary Cards */}
         <View style={{ gap: 10 }}>
           {/* Top Row: Monthly Income & Total Bills */}
@@ -330,7 +395,11 @@ export default function BudgetScreen() {
           {/* Bottom Row: Safe Bingo Bankroll & Savings Vault */}
           <View style={{ flexDirection: "row", gap: 10 }}>
             {/* Safe Bingo Bankroll Card (Hero KPI!) */}
-            <View
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync();
+                setPlannerModalVisible(true);
+              }}
               style={{
                 flex: 1,
                 backgroundColor: "rgba(255, 184, 0, 0.08)",
@@ -348,6 +417,7 @@ export default function BudgetScreen() {
                     SAFE BINGO BANKROLL
                   </Text>
                 </View>
+                <Settings2 size={13} color="#FFB800" />
               </View>
               <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 20, color: "#FFB800" }}>
                 {currency}{summary.safeBingoBankroll.toFixed(2)}
@@ -370,10 +440,10 @@ export default function BudgetScreen() {
                   />
                 </View>
                 <Text style={{ fontFamily: "Inter_400Regular", fontSize: 10, color: palette.textMuted }}>
-                  Spent: {currency}{summary.actualBingoSpent.toFixed(0)} ({bankrollUsedPercent}% of safe limit)
+                  Spent: {currency}{summary.actualBingoSpent.toFixed(0)} ({bankrollUsedPercent}% of safe limit) • Tap to plan
                 </Text>
               </View>
-            </View>
+            </Pressable>
 
             {/* Savings Vault Card */}
             <View
@@ -630,6 +700,17 @@ export default function BudgetScreen() {
           await updateConfig(updates);
         }}
         totalBills={summary.totalBills}
+      />
+
+      {/* Bankroll Budget Planner Modal */}
+      <BudgetPlannerModal
+        visible={plannerModalVisible}
+        onClose={() => setPlannerModalVisible(false)}
+        config={config}
+        summary={summary}
+        onSave={async (updates) => {
+          await updateConfig(updates);
+        }}
       />
     </SafeAreaView>
   );

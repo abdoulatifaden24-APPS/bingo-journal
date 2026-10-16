@@ -3,7 +3,8 @@ import { View, Text, ScrollView, RefreshControl, Pressable } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { Plus, TrendingUp, Gamepad2, Percent, Wallet, WalletCards, ArrowRight, Sparkles } from "lucide-react-native";
+import { Plus, TrendingUp, Gamepad2, Percent, Wallet, WalletCards, ArrowRight, Sparkles, Crown, Scan, Camera, ShieldAlert, AlertTriangle } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useSyncStore } from "@/store/useSyncStore";
@@ -18,6 +19,8 @@ import SyncStatusBadge from "@/components/SyncStatusBadge";
 import AnimatedGradientHeader from "@/components/AnimatedGradientHeader";
 import DashboardAchievementWidget from "@/components/DashboardAchievementWidget";
 import AchievementUnlockedModal from "@/components/AchievementUnlockedModal";
+import BingoCardScannerModal from "@/components/BingoCardScannerModal";
+import BudgetPlannerModal from "@/components/BudgetPlannerModal";
 import { useAchievementStore } from "@/store/useAchievementStore";
 import AIAssistantModal, {
   LuckyAIFloatingButton,
@@ -39,6 +42,8 @@ export default function DashboardScreen() {
   const currency = useSettingsStore((s) => s.currencySymbol);
 
   const [aiModalVisible, setAiModalVisible] = useState(false);
+  const [scannerModalVisible, setScannerModalVisible] = useState(false);
+  const [budgetModalVisible, setBudgetModalVisible] = useState(false);
   const newlyUnlockedModalAchievement = useAchievementStore(
     (s) => s.newlyUnlockedModalAchievement
   );
@@ -93,7 +98,25 @@ export default function DashboardScreen() {
           </View>
         }
         rightElement={
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync();
+                navigation.navigate("Paywall");
+              }}
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 18,
+                backgroundColor: "rgba(255, 184, 0, 0.15)",
+                borderWidth: 1.5,
+                borderColor: "#FFB800",
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
+              <Crown size={18} color="#FFB800" />
+            </Pressable>
             <LuckyAIHeaderButton onPress={() => setAiModalVisible(true)} />
             <SyncStatusBadge size="md" />
           </View>
@@ -110,12 +133,102 @@ export default function DashboardScreen() {
           />
         }
       >
+        {/* Action Row: Log Game + Scan Paper Card */}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1.25 }}>
+            <PrimaryButton
+              label="Log New Game"
+              icon={<Plus size={18} color="#0F0A18" />}
+              onPress={() => navigation.navigate("LogGame", undefined)}
+            />
+          </View>
 
-        <PrimaryButton
-          label="Log New Game"
-          icon={<Plus size={18} color="#0F0A18" />}
-          onPress={() => navigation.navigate("LogGame", undefined)}
-        />
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setScannerModalVisible(true);
+            }}
+            style={{
+              flex: 1,
+              backgroundColor: palette.surface,
+              borderRadius: 16,
+              paddingHorizontal: 12,
+              paddingVertical: 14,
+              alignItems: "center",
+              justifyContent: "center",
+              flexDirection: "row",
+              gap: 6,
+              borderWidth: 1.5,
+              borderColor: palette.accent
+            }}
+          >
+            <Scan size={18} color={palette.accent} />
+            <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 14, color: palette.textPrimary }}>
+              Scan Card
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* 80% / 100% Visual Bankroll Alert Banners */}
+        {budgetSummary.budgetStatus === "critical_100" && (
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+              setBudgetModalVisible(true);
+            }}
+            style={{
+              backgroundColor: "rgba(239, 68, 68, 0.15)",
+              borderRadius: 16,
+              padding: 14,
+              borderWidth: 1.5,
+              borderColor: "#EF4444",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10
+            }}
+          >
+            <ShieldAlert size={22} color="#EF4444" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 13, color: "#EF4444" }}>
+                CRITICAL LIMIT REACHED (100%)
+              </Text>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 11, color: palette.textPrimary }}>
+                Spent {currency}{budgetSummary.actualBingoSpent.toFixed(0)} of {currency}{budgetSummary.monthlyBingoLimit.toFixed(0)} limit. Tap to view bankroll planner.
+              </Text>
+            </View>
+            <ArrowRight size={16} color="#EF4444" />
+          </Pressable>
+        )}
+
+        {budgetSummary.budgetStatus === "warning_80" && (
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              setBudgetModalVisible(true);
+            }}
+            style={{
+              backgroundColor: "rgba(245, 158, 11, 0.15)",
+              borderRadius: 16,
+              padding: 14,
+              borderWidth: 1.5,
+              borderColor: "#F59E0B",
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 10
+            }}
+          >
+            <AlertTriangle size={22} color="#F59E0B" />
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 13, color: "#F59E0B" }}>
+                80% BANKROLL ALERT TRIGGERED
+              </Text>
+              <Text style={{ fontFamily: "Inter_400Regular", fontSize: 11, color: palette.textPrimary }}>
+                {budgetSummary.budgetPercentUsed}% spent ({currency}{budgetSummary.actualBingoSpent.toFixed(0)}). Only {currency}{budgetSummary.budgetRemaining.toFixed(0)} remaining.
+              </Text>
+            </View>
+            <ArrowRight size={16} color="#F59E0B" />
+          </Pressable>
+        )}
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
           <SummaryCard
@@ -255,6 +368,23 @@ export default function DashboardScreen() {
           onClose={dismissUnlockCelebration}
         />
       )}
+
+      {/* Bingo Card OCR Scanner Modal */}
+      <BingoCardScannerModal
+        visible={scannerModalVisible}
+        onClose={() => setScannerModalVisible(false)}
+      />
+
+      {/* Bankroll Budget Planner Modal */}
+      <BudgetPlannerModal
+        visible={budgetModalVisible}
+        onClose={() => setBudgetModalVisible(false)}
+        config={budgetConfig}
+        summary={budgetSummary}
+        onSave={async (updates) => {
+          await useBudgetStore.getState().updateConfig(updates);
+        }}
+      />
     </SafeAreaView>
   );
 }

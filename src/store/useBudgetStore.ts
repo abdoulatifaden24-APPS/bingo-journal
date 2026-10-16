@@ -158,6 +158,28 @@ export const useBudgetStore = create<BudgetState>((set, get) => ({
     } else {
       set({ month: month + 1 });
     }
+  },
+
+  checkAndTriggerBudgetAlerts: async (actualBingoSpent: number, currency = "$") => {
+    const { config, updateConfig } = get();
+    if (config.budgetAlertsEnabled === false) return;
+
+    const limit = config.monthlyBingoLimit && config.monthlyBingoLimit > 0
+      ? config.monthlyBingoLimit
+      : (config.monthlyIncome * (config.bingoBankrollPercent || 10)) / 100;
+
+    if (limit <= 0) return;
+    const percentUsed = (actualBingoSpent / limit) * 100;
+
+    if (percentUsed >= 100 && !config.hasTriggered100Alert) {
+      const { sendBudgetAlertNotification } = await import("@/services/notificationService");
+      await sendBudgetAlertNotification(100, actualBingoSpent, limit, currency);
+      await updateConfig({ hasTriggered100Alert: true });
+    } else if (percentUsed >= 80 && !config.hasTriggered80Alert) {
+      const { sendBudgetAlertNotification } = await import("@/services/notificationService");
+      await sendBudgetAlertNotification(80, actualBingoSpent, limit, currency);
+      await updateConfig({ hasTriggered80Alert: true });
+    }
   }
 }));
 
@@ -195,6 +217,26 @@ export function computeBudgetSummary(
   const safeBingoBankroll = Math.max(0, config.monthlyIncome - totalBills - savingsBuffer);
   const netRemaining = config.monthlyIncome - totalBills - actualBingoSpent;
 
+  // Monthly Bingo Limit calculation (explicit limit or safe bankroll allocation)
+  const monthlyBingoLimit =
+    config.monthlyBingoLimit && config.monthlyBingoLimit > 0
+      ? config.monthlyBingoLimit
+      : safeBingoBankroll > 0
+      ? safeBingoBankroll
+      : (config.monthlyIncome * (config.bingoBankrollPercent || 10)) / 100;
+
+  const budgetPercentUsed =
+    monthlyBingoLimit > 0 ? (actualBingoSpent / monthlyBingoLimit) * 100 : 0;
+
+  let budgetStatus: "normal" | "warning_80" | "critical_100" = "normal";
+  if (budgetPercentUsed >= 100) {
+    budgetStatus = "critical_100";
+  } else if (budgetPercentUsed >= 80) {
+    budgetStatus = "warning_80";
+  }
+
+  const budgetRemaining = Math.max(0, monthlyBingoLimit - actualBingoSpent);
+
   return {
     monthlyIncome: config.monthlyIncome,
     totalBills,
@@ -204,6 +246,10 @@ export function computeBudgetSummary(
     savingsBuffer,
     safeBingoBankroll,
     actualBingoSpent,
-    netRemaining
+    netRemaining,
+    monthlyBingoLimit,
+    budgetPercentUsed,
+    budgetStatus,
+    budgetRemaining
   };
 }

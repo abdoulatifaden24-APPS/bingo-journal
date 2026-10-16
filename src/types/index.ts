@@ -185,6 +185,10 @@ export interface MonthlyBudgetConfig {
   monthlyIncome: number;
   savingsGoalPercent: number; // e.g. 20%
   bingoBankrollPercent: number; // e.g. 10%
+  monthlyBingoLimit?: number; // Explicit monthly bingo spending limit in $ (e.g. 400)
+  budgetAlertsEnabled?: boolean; // Toggles 80% & 100% warning alerts
+  hasTriggered80Alert?: boolean;
+  hasTriggered100Alert?: boolean;
   fixedNotes?: string;
 }
 
@@ -198,4 +202,90 @@ export interface BudgetSummary {
   safeBingoBankroll: number;
   actualBingoSpent: number;
   netRemaining: number;
+  monthlyBingoLimit: number;
+  budgetPercentUsed: number;
+  budgetStatus: "normal" | "warning_80" | "critical_100";
+  budgetRemaining: number;
+}
+
+// -------------------------------------------------------------
+// BINGO CARD SCANNER & OCR TYPES
+// -------------------------------------------------------------
+
+export interface BingoCardSquare {
+  column: "B" | "I" | "N" | "G" | "O";
+  row: number; // 0 to 4
+  number: number | null; // null for center FREE space
+  isFreeSpace: boolean;
+  isMarked: boolean;
+  isLuckyMatch: boolean;
+}
+
+export interface ScannedBingoCard {
+  id: string;
+  serialNumber?: string;
+  grid: BingoCardSquare[][]; // 5x5 grid
+  photoUri: string | null;
+  detectedAt: string;
+  matchedLuckyNumbers: string[];
+  completedPatterns: string[];
+}
+
+// -------------------------------------------------------------
+// ADVANCED ANALYTICS & LUCK SCORE TYPES
+// -------------------------------------------------------------
+
+export interface LuckScoreSessionPoint {
+  date: string;
+  sessionIndex: number;
+  score: number; // 0 to 100
+  netProfit: number;
+  venue: string;
+}
+
+export interface LuckScoreMetrics {
+  currentScore: number; // 0 to 100
+  ratingLabel: "Jackpot Mode 🔥" | "Hot Streak 🍀" | "Balanced Karma ⚖️" | "Cooling Down ❄️" | "Defense Mode 🛡️";
+  trendPoints: LuckScoreSessionPoint[];
+  avgSessionDurationHours: number;
+  totalHoursPlayed: number;
+  hourlyEarningsRate: number;
+  peakWinningTimeSlot: {
+    slotName: string; // "Evening (6-10 PM)"
+    winRate: number;
+    sessionsCount: number;
+    netProfit: number;
+  };
+  timeOfDayBreakdown: {
+    slot: string;
+    hoursLabel: string;
+    sessions: number;
+    winRate: number;
+    profit: number;
+  }[];
+  monthlyForecast: {
+    daysElapsed: number;
+    daysInMonth: number;
+    currentMonthSpend: number;
+    monthlyLimit: number;
+    projectedMonthEndSpend: number;
+    forecastStatus: "safe" | "warning_approaching" | "critical_exceeding";
+    burnRatePerDay: number;
+  };
+}
+
+// -------------------------------------------------------------
+// IN-APP PAYWALL & SUBSCRIPTION TYPES
+// -------------------------------------------------------------
+
+export type SubscriptionTier = "free" | "pro";
+
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  badge?: string;
+  price: string;
+  period: "month" | "year" | "lifetime";
+  savingsText?: string;
+  trialDays?: number;
 }

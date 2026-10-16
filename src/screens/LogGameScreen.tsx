@@ -15,14 +15,15 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
-import { Calendar, Camera, X, ImagePlus } from "lucide-react-native";
+import { Calendar, Camera, X, ImagePlus, Scan } from "lucide-react-native";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useTheme } from "@/context/ThemeContext";
 import { RootStackParamList } from "@/navigation/types";
-import { GameType, WinningPattern } from "@/types";
+import { GameType, WinningPattern, ScannedBingoCard } from "@/types";
 import PatternTag from "@/components/PatternTag";
 import PrimaryButton from "@/components/PrimaryButton";
+import BingoCardScannerModal from "@/components/BingoCardScannerModal";
 import { GAME_TYPES, WINNING_PATTERNS } from "@/constants/options";
 import { formatDateTime } from "@/utils/format";
 
@@ -54,6 +55,7 @@ export default function LogGameScreen() {
   const [patterns, setPatterns] = useState<WinningPattern[]>(existing?.patterns ?? []);
   const [notes, setNotes] = useState(existing?.notes ?? "");
   const [photoUri, setPhotoUri] = useState<string | null>(existing?.photoUri ?? null);
+  const [scannerModalVisible, setScannerModalVisible] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -296,47 +298,73 @@ export default function LogGameScreen() {
               </Pressable>
             </View>
           ) : (
-            <View style={{ flexDirection: "row", gap: 10 }}>
+            <View style={{ gap: 10 }}>
+              <View style={{ flexDirection: "row", gap: 10 }}>
+                <Pressable
+                  onPress={pickImage}
+                  style={{
+                    flex: 1,
+                    flexDirection: "row",
+                    gap: 8,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: palette.surface,
+                    borderRadius: 14,
+                    paddingVertical: 14,
+                    borderWidth: 1,
+                    borderColor: palette.border,
+                    borderStyle: "dashed"
+                  }}
+                >
+                  <ImagePlus size={18} color={palette.textMuted} />
+                  <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+                    Choose Photo
+                  </Text>
+                </Pressable>
+                <Pressable
+                  onPress={takePhoto}
+                  style={{
+                    flex: 1,
+                    flexDirection: "row",
+                    gap: 8,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: palette.surface,
+                    borderRadius: 14,
+                    paddingVertical: 14,
+                    borderWidth: 1,
+                    borderColor: palette.border,
+                    borderStyle: "dashed"
+                  }}
+                >
+                  <Camera size={18} color={palette.textMuted} />
+                  <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+                    Take Photo
+                  </Text>
+                </Pressable>
+              </View>
+
+              {/* Scan Card with OCR Button */}
               <Pressable
-                onPress={pickImage}
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setScannerModalVisible(true);
+                }}
                 style={{
-                  flex: 1,
                   flexDirection: "row",
                   gap: 8,
                   alignItems: "center",
                   justifyContent: "center",
-                  backgroundColor: palette.surface,
+                  backgroundColor: "rgba(255, 184, 0, 0.12)",
                   borderRadius: 14,
-                  paddingVertical: 16,
-                  borderWidth: 1,
-                  borderColor: palette.border,
-                  borderStyle: "dashed"
+                  paddingVertical: 12,
+                  borderWidth: 1.5,
+                  borderColor: "#FFB800"
                 }}
               >
-                <ImagePlus size={18} color={palette.textMuted} />
-                <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
-                  Choose Photo
-                </Text>
-              </Pressable>
-              <Pressable
-                onPress={takePhoto}
-                style={{
-                  flex: 1,
-                  flexDirection: "row",
-                  gap: 8,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: palette.surface,
-                  borderRadius: 14,
-                  paddingVertical: 16,
-                  borderWidth: 1,
-                  borderColor: palette.border,
-                  borderStyle: "dashed"
-                }}
-              >
-                <Camera size={18} color={palette.textMuted} />
-                <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
-                  Take Photo
+                <Scan size={18} color="#FFB800" />
+                <Text style={{ color: "#FFB800", fontFamily: "Baloo2_700Bold", fontSize: 14 }}>
+                  Scan Card & Auto-Detect Patterns (OCR) 📸
                 </Text>
               </Pressable>
             </View>
@@ -349,6 +377,29 @@ export default function LogGameScreen() {
           disabled={saving}
         />
       </ScrollView>
+
+      {/* Bingo Card OCR Scanner Modal */}
+      <BingoCardScannerModal
+        visible={scannerModalVisible}
+        onClose={() => setScannerModalVisible(false)}
+        onCardSaved={(card) => {
+          if (card.photoUri) {
+            setPhotoUri(card.photoUri);
+          }
+          if (card.completedPatterns.length > 0) {
+            const mapped: WinningPattern[] = [];
+            card.completedPatterns.forEach((p) => {
+              if (p.includes("Line") && !patterns.includes("Single Line")) mapped.push("Single Line");
+              if (p.includes("Four Corners") && !patterns.includes("Four Corners")) mapped.push("Four Corners");
+              if (p.includes("Blackout") && !patterns.includes("Blackout")) mapped.push("Blackout");
+              if (p.includes("X Pattern") && !patterns.includes("X Pattern")) mapped.push("X Pattern");
+            });
+            if (mapped.length > 0) {
+              setPatterns((prev) => Array.from(new Set([...prev, ...mapped])));
+            }
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }

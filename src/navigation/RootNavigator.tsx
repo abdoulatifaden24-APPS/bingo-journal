@@ -21,6 +21,7 @@ import GameDetailScreen from "@/screens/GameDetailScreen";
 import StatsScreen from "@/screens/StatsScreen";
 import CalendarChallengeScreen from "@/screens/CalendarChallengeScreen";
 import AchievementsScreen from "@/screens/AchievementsScreen";
+import PaywallScreen from "@/screens/PaywallScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabsParamList>();
@@ -235,6 +236,14 @@ export default function RootNavigator() {
               headerStyle: { backgroundColor: palette.surface },
               headerTintColor: palette.textPrimary,
               headerBackTitle: "Back"
+            }}
+          />
+          <Stack.Screen
+            name="Paywall"
+            component={PaywallScreen}
+            options={{
+              presentation: "modal",
+              headerShown: false
             }}
           />
         </>

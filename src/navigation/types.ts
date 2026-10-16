@@ -25,6 +25,7 @@ export type RootStackParamList = {
   CalendarChallenge: undefined;
   MyLuckySymbol: undefined;
   Achievements: undefined;
+  Paywall: undefined;
 };
 
 
