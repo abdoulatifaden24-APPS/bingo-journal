@@ -27,9 +27,10 @@ export default function SyncStatusBadge({ showLabel = true, size = "md" }: SyncS
   };
 
   const isSmall = size === "sm";
+  const iconSize = !showLabel ? 18 : isSmall ? 13 : 15;
 
   // Determine appearance based on state
-  let icon = <CloudCheck size={isSmall ? 13 : 15} color={palette.success} />;
+  let icon = <CloudCheck size={iconSize} color={palette.success} />;
   let labelText = "Synced";
   let textColor = palette.success;
   let bgTint = `${palette.success}18`;
@@ -42,13 +43,13 @@ export default function SyncStatusBadge({ showLabel = true, size = "md" }: SyncS
     bgTint = `${palette.accent}20`;
     borderColor = `${palette.accent}40`;
   } else if (!isOnline) {
-    icon = <CloudOff size={isSmall ? 13 : 15} color={palette.textMuted} />;
+    icon = <CloudOff size={iconSize} color={palette.textMuted} />;
     labelText = unsyncedCount > 0 ? `Offline (${unsyncedCount})` : "Offline";
     textColor = palette.textMuted;
     bgTint = palette.surfaceAlt;
     borderColor = palette.border;
   } else if (unsyncedCount > 0) {
-    icon = <CloudUpload size={isSmall ? 13 : 15} color="#FFB800" />;
+    icon = <CloudUpload size={iconSize} color="#FFB800" />;
     labelText = `${unsyncedCount} Pending`;
     textColor = "#FFB800";
     bgTint = "#FFB80018";
@@ -62,15 +63,19 @@ export default function SyncStatusBadge({ showLabel = true, size = "md" }: SyncS
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: 6,
-        paddingHorizontal: isSmall ? 8 : 10,
-        paddingVertical: isSmall ? 4 : 6,
-        borderRadius: 20,
+        width: !showLabel ? 36 : undefined,
+        height: !showLabel ? 36 : undefined,
+        paddingHorizontal: !showLabel ? 0 : isSmall ? 8 : 10,
+        paddingVertical: !showLabel ? 0 : isSmall ? 4 : 6,
+        borderRadius: !showLabel ? 18 : 20,
         backgroundColor: bgTint,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: borderColor,
         opacity: pressed ? 0.75 : 1
       })}
+      accessibilityLabel={`Sync status: ${labelText}`}
     >
       {icon}
       {showLabel && (

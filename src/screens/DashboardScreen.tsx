@@ -96,14 +96,22 @@ export default function DashboardScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.background }} edges={["top"]}>
       <AnimatedGradientHeader
         leftElement={
-          <View>
-            <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13 }}>
+          <View style={{ flex: 1, justifyContent: "center" }}>
+            <Text style={{ color: palette.textMuted, fontFamily: "Inter_600SemiBold", fontSize: 13, marginBottom: 2 }}>
               Welcome back
             </Text>
-            <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 26 }}>
-              <Text style={{ color: palette.textPrimary }}>My</Text>
-              <Text style={{ color: "#FFB800" }}>Lucky</Text>
-              <Text style={{ color: palette.accent }}>Bingo</Text>
+            <Text
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              style={{
+                fontFamily: "Baloo2_700Bold",
+                fontSize: 24,
+                letterSpacing: 0.2
+              }}
+            >
+              <Text style={{ color: palette.textPrimary }}>My </Text>
+              <Text style={{ color: "#FFB800" }}>Lucky </Text>
+              <Text style={{ color: palette.accent }}>BINGO</Text>
             </Text>
           </View>
         }
@@ -124,11 +132,12 @@ export default function DashboardScreen() {
                 alignItems: "center",
                 justifyContent: "center"
               }}
+              accessibilityLabel="Lucky VIP Club"
             >
               <Crown size={18} color="#FFB800" />
             </Pressable>
-            <LuckyAIHeaderButton onPress={() => setAiModalVisible(true)} />
-            <SyncStatusBadge size="md" />
+            <LuckyAIHeaderButton compact onPress={() => setAiModalVisible(true)} />
+            <SyncStatusBadge showLabel={false} size="md" />
           </View>
         }
       />

@@ -1768,9 +1768,10 @@ export function LuckyAIFloatingButton({ onPress, style }: LuckyAIFloatingButtonP
 // ------------------------------------------------------------------
 interface LuckyAIHeaderButtonProps {
   onPress: () => void;
+  compact?: boolean;
 }
 
-export function LuckyAIHeaderButton({ onPress }: LuckyAIHeaderButtonProps) {
+export function LuckyAIHeaderButton({ onPress, compact = false }: LuckyAIHeaderButtonProps) {
   const palette = useSettingsStore((s) => s.palette);
 
   return (
@@ -1782,21 +1783,26 @@ export function LuckyAIHeaderButton({ onPress }: LuckyAIHeaderButtonProps) {
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",
+        justifyContent: "center",
         gap: 6,
-        backgroundColor: palette.surfaceAlt,
+        width: compact ? 36 : undefined,
+        height: compact ? 36 : undefined,
+        backgroundColor: "rgba(16, 185, 129, 0.15)",
         borderColor: palette.accent,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderRadius: 18,
-        paddingVertical: 5,
-        paddingHorizontal: 10,
+        paddingVertical: compact ? 0 : 5,
+        paddingHorizontal: compact ? 0 : 10,
         opacity: pressed ? 0.7 : 1
       })}
       accessibilityLabel="Open Lucky AI"
     >
-      <Sparkles size={14} color={palette.accent} />
-      <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 12, color: palette.accent }}>
-        Lucky AI
-      </Text>
+      <Sparkles size={compact ? 18 : 14} color={palette.accent} />
+      {!compact && (
+        <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 12, color: palette.accent }}>
+          Lucky AI
+        </Text>
+      )}
     </Pressable>
   );
 }

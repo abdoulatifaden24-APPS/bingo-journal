@@ -173,7 +173,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    flex: 1
+    flex: 1,
+    marginRight: 10
   },
   titleCol: {
     flex: 1
@@ -191,6 +192,7 @@ const styles = StyleSheet.create({
   rightCol: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8
+    gap: 8,
+    flexShrink: 0
   }
 });
