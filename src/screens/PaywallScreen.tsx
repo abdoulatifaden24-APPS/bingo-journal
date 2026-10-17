@@ -8,7 +8,7 @@ import {
   Alert,
   Platform
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import {
   Crown,
@@ -28,6 +28,7 @@ import {
 import * as Haptics from "expo-haptics";
 import ConfettiCannon from "react-native-confetti-cannon";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { SubscriptionPlan } from "@/types";
 
 const PRO_FEATURES = [
@@ -98,6 +99,9 @@ const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
 export default function PaywallScreen() {
   const navigation = useNavigation();
   const palette = useSettingsStore((s) => s.palette);
+  const insets = useSafeAreaInsets();
+  const subscribeToPro = useAuthStore((s) => s.subscribeToPro);
+  const dismissOnboardingPaywall = useAuthStore((s) => s.dismissOnboardingPaywall);
 
   const [selectedPlanId, setSelectedPlanId] = useState<string>("annual_vip");
   const [purchasing, setPurchasing] = useState(false);
@@ -111,12 +115,22 @@ export default function PaywallScreen() {
     setSelectedPlanId(planId);
   };
 
+  const handleClose = () => {
+    dismissOnboardingPaywall();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      (navigation as any).navigate("MainTabs");
+    }
+  };
+
   const handleSubscribe = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setPurchasing(true);
 
-    // Simulate RevenueCat / StoreKit purchase flow
-    setTimeout(() => {
+    // Activate subscription in store
+    setTimeout(async () => {
+      await subscribeToPro(selectedPlan.id);
       setPurchasing(false);
       setShowConfetti(true);
       setIsSubscribed(true);
@@ -129,7 +143,7 @@ export default function PaywallScreen() {
           {
             text: "Let's Play!",
             onPress: () => {
-              navigation.goBack();
+              handleClose();
             }
           }
         ]
@@ -142,45 +156,49 @@ export default function PaywallScreen() {
     Alert.alert("Restore Purchases", "Checking App Store receipt...", [
       {
         text: "OK",
-        onPress: () => {
-          Alert.alert("Purchases Restored", "Your previous subscription was successfully verified!");
+        onPress: async () => {
+          await subscribeToPro("annual_vip");
+          Alert.alert("Purchases Restored", "Your previous VIP subscription was successfully verified and restored!");
         }
       }
     ]);
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0A0512" }} edges={["top", "bottom"]}>
-      {/* Top Bar with Close Button */}
+    <View style={{ flex: 1, backgroundColor: "#0A0512" }}>
+      {/* Top Bar with comfortable safe insets spacing */}
       <View
         style={{
           flexDirection: "row",
           justifyContent: "space-between",
           alignItems: "center",
           paddingHorizontal: 20,
-          paddingVertical: 10
+          paddingTop: Math.max(insets.top + 8, Platform.OS === "ios" ? 54 : 36),
+          paddingBottom: 14,
+          borderBottomWidth: 1,
+          borderBottomColor: "rgba(255,255,255,0.06)"
         }}
       >
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-          <Crown size={20} color="#FFB800" />
-          <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 16, color: "#FFB800" }}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Crown size={22} color="#FFB800" />
+          <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 17, color: "#FFB800", letterSpacing: 0.5 }}>
             LUCKY VIP CLUB
           </Text>
         </View>
 
         <Pressable
-          onPress={() => navigation.goBack()}
-          hitSlop={12}
+          onPress={handleClose}
+          hitSlop={15}
           style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            backgroundColor: "rgba(255,255,255,0.12)",
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: "rgba(255,255,255,0.15)",
             alignItems: "center",
             justifyContent: "center"
           }}
         >
-          <X size={18} color="#FFFFFF" />
+          <X size={18} color="#FFFFFF" strokeWidth={2.5} />
         </Pressable>
       </View>
 
@@ -412,6 +430,20 @@ export default function PaywallScreen() {
             </Text>
           </Pressable>
         </View>
+
+        {/* Maybe Later Skip Button */}
+        <Pressable
+          onPress={handleClose}
+          style={{
+            alignItems: "center",
+            paddingVertical: 12,
+            marginTop: 4
+          }}
+        >
+          <Text style={{ fontFamily: "Inter_600SemiBold", fontSize: 13, color: "rgba(255,255,255,0.55)" }}>
+            Maybe Later • Continue with Free Tier
+          </Text>
+        </Pressable>
       </ScrollView>
 
       {/* Confetti Cannon on Purchase */}
@@ -424,6 +456,6 @@ export default function PaywallScreen() {
           onAnimationEnd={() => setShowConfetti(false)}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

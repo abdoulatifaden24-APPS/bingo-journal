@@ -129,6 +129,8 @@ export interface UserProfile {
   createdAt: string;
   displayName?: string;
   authProvider?: "email" | "google" | "apple";
+  subscriptionTier?: SubscriptionTier;
+  activePlanId?: string;
 }
 
 export interface AuthState {

@@ -15,9 +15,10 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
-import { Calendar, Camera, X, ImagePlus, Scan } from "lucide-react-native";
+import { Calendar, Camera, X, ImagePlus, Scan, Crown } from "lucide-react-native";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useTheme } from "@/context/ThemeContext";
 import { RootStackParamList } from "@/navigation/types";
 import { GameType, WinningPattern, ScannedBingoCard } from "@/types";
@@ -41,6 +42,7 @@ export default function LogGameScreen() {
   const editGame = useGameStore((s) => s.editGame);
   const palette = useSettingsStore((s) => s.palette);
   const currency = useSettingsStore((s) => s.currencySymbol);
+  const isPro = useAuthStore((s) => s.isPro);
   const { triggerCelebration } = useTheme();
 
   const existing = useMemo(() => games.find((g) => g.id === gameId), [games, gameId]);
@@ -344,11 +346,15 @@ export default function LogGameScreen() {
                 </Pressable>
               </View>
 
-              {/* Scan Card with OCR Button */}
+              {/* Scan Card with OCR Button (VIP Gated) */}
               <Pressable
                 onPress={() => {
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                  setScannerModalVisible(true);
+                  if (!isPro) {
+                    navigation.navigate("Paywall");
+                  } else {
+                    setScannerModalVisible(true);
+                  }
                 }}
                 style={{
                   flexDirection: "row",
@@ -366,6 +372,25 @@ export default function LogGameScreen() {
                 <Text style={{ color: "#FFB800", fontFamily: "Baloo2_700Bold", fontSize: 14 }}>
                   Scan Card & Auto-Detect Patterns (OCR) 📸
                 </Text>
+                {!isPro && (
+                  <View
+                    style={{
+                      backgroundColor: "#FFB800",
+                      paddingHorizontal: 6,
+                      paddingVertical: 2,
+                      borderRadius: 8,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 2,
+                      marginLeft: 4
+                    }}
+                  >
+                    <Crown size={10} color="#0A0512" />
+                    <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 9, color: "#0A0512" }}>
+                      VIP
+                    </Text>
+                  </View>
+                )}
               </Pressable>
             </View>
           )}

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import { View, Text, ScrollView, RefreshControl, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -8,6 +8,7 @@ import * as Haptics from "expo-haptics";
 import { useGameStore } from "@/store/useGameStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useSyncStore } from "@/store/useSyncStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useBudgetStore, getBillsForMonth, computeBudgetSummary } from "@/store/useBudgetStore";
 import { RootStackParamList } from "@/navigation/types";
 import SummaryCard from "@/components/SummaryCard";
@@ -40,6 +41,15 @@ export default function DashboardScreen() {
   const triggerSync = useSyncStore((s) => s.triggerSync);
   const palette = useSettingsStore((s) => s.palette);
   const currency = useSettingsStore((s) => s.currencySymbol);
+
+  const showOnboardingPaywall = useAuthStore((s) => s.showOnboardingPaywall);
+  const isPro = useAuthStore((s) => s.isPro);
+
+  useEffect(() => {
+    if (showOnboardingPaywall) {
+      navigation.navigate("Paywall");
+    }
+  }, [showOnboardingPaywall, navigation]);
 
   const [aiModalVisible, setAiModalVisible] = useState(false);
   const [scannerModalVisible, setScannerModalVisible] = useState(false);
@@ -146,7 +156,11 @@ export default function DashboardScreen() {
           <Pressable
             onPress={() => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setScannerModalVisible(true);
+              if (!isPro) {
+                navigation.navigate("Paywall");
+              } else {
+                setScannerModalVisible(true);
+              }
             }}
             style={{
               flex: 1,
@@ -159,13 +173,40 @@ export default function DashboardScreen() {
               flexDirection: "row",
               gap: 6,
               borderWidth: 1.5,
-              borderColor: palette.accent
+              borderColor: palette.accent,
+              position: "relative"
             }}
           >
             <Scan size={18} color={palette.accent} />
             <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 14, color: palette.textPrimary }}>
               Scan Card
             </Text>
+            {!isPro && (
+              <View
+                style={{
+                  position: "absolute",
+                  top: -8,
+                  right: -4,
+                  backgroundColor: "#FFB800",
+                  paddingHorizontal: 6,
+                  paddingVertical: 2,
+                  borderRadius: 8,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 2,
+                  shadowColor: "#FFB800",
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.4,
+                  shadowRadius: 4,
+                  elevation: 3
+                }}
+              >
+                <Crown size={10} color="#0A0512" />
+                <Text style={{ fontFamily: "Baloo2_700Bold", fontSize: 9, color: "#0A0512" }}>
+                  VIP
+                </Text>
+              </View>
+            )}
           </Pressable>
         </View>
 
